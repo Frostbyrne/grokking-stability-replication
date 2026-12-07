@@ -63,7 +63,7 @@ Authors’ code: <a href="https://github.com/LucasPrietoAl/grokking-at-the-edge-
 <li><strong>Reproduced:</strong> at train fractions 0.6 and 0.7, float64 ends well above float32 in 3/3 seeds. At 0.6: 0.44–0.61 vs 0.22–0.33. At 0.7: 0.85–0.89 vs 0.59–0.68. float32 test accuracy flattens when SC appears.</li>
 <li><strong>NumPy:</strong> at 0.7, float64 reaches 0.72–0.80 vs 0.56–0.58 for float32 (2/2 seeds).</li>
 <li><strong>Not reproduced:</strong> on CPU, float16 is <em>not</em> worse than float32 (0.57–0.72 vs 0.59–0.68 at 0.7). Its test accuracy keeps rising while 100% of samples are in SC.</li>
-<li><strong>Caveats:</strong> no Fig. 2 run fully groks within 20k epochs. At train fraction 0.4 nothing generalizes in any precision, as in the authors’ own plot. Avoiding SC there (float64 with ε = 1e-8) still leaves test accuracy at chance.</li>
+<li><strong>Caveats:</strong> no Fig. 2 run fully groks within 20k epochs. At train fraction 0.4 nothing generalizes in any precision, as in the authors’ own plot. Avoiding SC there (float64 with ε = 1e-8) still leaves test accuracy at or below chance.</li>
 </ul></td></tr>
 <tr><td><strong>C2</strong> (Fig. 1, 4). StableMax with a float64 loss groks without regularization on add, product and sparse parity.</td><td><span class="v ok">Reproduced</span> (authors’ code), <span class="v part">depends on Adam ε</span></td><td>
 <ul>
@@ -73,15 +73,15 @@ Authors’ code: <a href="https://github.com/LucasPrietoAl/grokking-at-the-edge-
 </ul></td></tr>
 <tr><td><strong>C3</strong> (Fig. 1, 6). ⊥Grad gives fast grokking without weight decay, for an MLP and a transformer.</td><td><span class="v ok">Reproduced</span></td><td>
 <ul>
-<li><strong>Authors’ code:</strong> 14/15 ⊥Grad runs exceed 0.9 test accuracy.</li>
-<li><strong>MLP:</strong> 1.00 by epoch 110–120.</li>
-<li><strong>Transformer:</strong> 1.00 by epoch 600–800. With weight decay 1.5 this takes 1200–1400 epochs; with no regularization the transformer stays ≤ 0.04.</li>
+<li><strong>Authors’ code:</strong> 11/12 ⊥Grad runs (4 commands × 3 seeds) exceed 0.9 test accuracy.</li>
+<li><strong>MLP (Fig. 1):</strong> passes 0.9 at epoch 110–120 and reaches 1.00 by 120–130.</li>
+<li><strong>Transformer:</strong> passes 0.9 at epoch 600–800 (1.00 by 600–1000). With weight decay 1.5 this takes 1200–1400 epochs; with no regularization the transformer ends at 0.02–0.04.</li>
 <li><strong>Exception:</strong> the Fig. 6 MLP ⊥AdamW run at seed 42 ends at 0.82. The authors’ own plotted output shows ≈ 0.80 for the same run.</li>
 <li><strong>NumPy:</strong> 3/3 seeds reach 1.00.</li>
 </ul></td></tr>
 <tr><td><strong>C4</strong>. Late in training the gradient aligns with the naive-loss-minimization (NLM) direction, i.e. scaling the weights or logits.</td><td><span class="v ok">Reproduced</span> (MLP, NumPy track only)</td><td>
 <ul>
-<li>After memorization with plain Adam, cos(update, W<sub>out</sub>) = 0.91–0.92. With StableMax it is 0.96–0.97. The paper reports “up to 0.9”.</li>
+<li>After memorization with plain Adam, cos(update, W<sub>out</sub>) = 0.91–0.92. With StableMax (1 seed) it is 0.96. The paper reports “up to 0.9” for the output layer.</li>
 <li>⊥Grad removes this component: about 0.03.</li>
 <li>Not measured on the authors’ code; their logger has no such metric.</li>
 </ul></td></tr>
@@ -90,7 +90,7 @@ Authors’ code: <a href="https://github.com/LucasPrietoAl/grokking-at-the-edge-
 <div class="note">
 <strong>Additional findings</strong>
 <ul>
-<li><strong>Adam ε matters.</strong> StableMax grokking here relies on the authors’ near-zero ε = 1e-25.
+<li><strong>Adam ε matters.</strong> StableMax grokking here relies on the authors’ near-zero ε = 1e-25. The paper notes qualitatively (Appendix I) that a too-large Adam ε can stop grokking; it does not report the effect of PyTorch’s default ε = 1e-8 on the StableMax result, which we quantify here.
 <ul>
 <li>With ε = 1e-8, ‖θ‖ saturates near 1.1e3 instead of growing to about 2e4.</li>
 <li>Train loss plateaus near 4e-7 instead of falling to 3e-15.</li>
@@ -183,22 +183,25 @@ All 5 tests pass (worst error 1.6e-6).</li>
 <ul>
 <li>At 0.7, seed 42, our float16 test accuracy climbs from 0.47 at 2.5k epochs to 0.72 at 20k. Over the same period 100% of samples are in SC from about 2.5k epochs on.</li>
 <li>In the authors’ plot (GPU), float16 flattens at about 49% at 0.7 and about 14% at 0.6, below float32.</li>
-<li>A plausible but untested cause: <code>log_softmax(…, dtype=float16)</code> rounds differently on CPU and CUDA.</li>
+<li>The SC timing itself matches: the authors’ notebook marks float16 crossing 50% SC at 2k epochs, exactly as in our runs. The two diverge only after SC, which points to how the float16 loss and its gradient are computed rather than to when SC begins.</li>
+<li>A plausible but untested cause: <code>log_softmax(…, dtype=float16)</code> and its backward round differently on CPU and CUDA. Upstream’s SC metric recomputes Σexp explicitly in float16, which need not match what the fused loss kernel does internally.</li>
 <li>Whatever the cause, the SC indicator (Σexp == 1) does not by itself imply that learning has stopped.</li>
 </ul></li>
-<li><strong>No run fully groks within the Fig. 2 budget.</strong> The best run, float64 at 0.7 with seed 42, touches 0.93 and then falls back to 0.87–0.89.</li>
-<li><strong>SC in float32 and float64 oscillates</strong> between about 10% and 75% instead of saturating. Learning seems to stall and resume rather than halt outright.</li>
+<li><strong>No run fully groks within the Fig. 2 budget.</strong> The best run, float64 at 0.7 with seed 42, touches 0.93 at 7k and then oscillates between 0.84 and 0.90 (0.89 at the end-of-run eval).</li>
+<li><strong>SC in float32 and float64 oscillates</strong> instead of saturating: between about 30% and 80% at 0.6/0.7, and 10% and 40% at 0.4. Learning seems to stall and resume rather than halt outright.</li>
 </ul>
 <h3>Train fraction 0.4</h3>
 <ul>
 <li>No precision generalizes in any seed: logged test accuracy never exceeds 0.008. The authors’ own plot for this panel shows the same, so this panel cannot test the generalization half of C1.</li>
-<li>With ε = 1e-8 and a float64 loss, SC never occurs, yet test accuracy stays at chance. Avoiding SC is not sufficient here.</li>
+<li>With ε = 1e-8 and a float64 loss, SC never occurs, yet test accuracy stays at or below chance (≤ 0.008 logged; about 0.001 at the end). Avoiding SC is not sufficient here.</li>
+<li>SC timing in this panel differs somewhat from the authors’ plot, whose notebook marks the first epoch with SC &gt; 40%: 5.5k for float16 and 7k for float64. In our runs float16 passes 40% at 3.5k (all seeds), and float64 never exceeds 39% (float32 passes 40% only at 16.5k/18.5k in 2 of 3 seeds).</li>
 </ul>
 <h3>NumPy track</h3>
 <p>Train fraction 0.7. Seed 0 ran to 5000 epochs and seed 1 to 3500.</p>
 <ul>
 <li>float32 peaks at 0.56 / 0.61 and plateaus as SC rises to 33–53%.</li>
 <li>float64 tracks float32 until SC sets in, then keeps rising, to 0.80 (seed 0) and 0.72 (seed 1). Its SC fraction stays ≤ 0.4%.</li>
+<li>These budgets end before the epoch (about 5.5–6k in the authors’ code) at which float64 itself enters SC, so the NumPy track shows the float32/float64 gap but not float64’s later plateau.</li>
 <li>Setting ε = 1e-8 with float32 made no material difference (0.59 at 4000 epochs).</li>
 <li>float16 was not run, because a NumPy float16 path is not equivalent to torch’s float16 <code>log_softmax</code>.</li>
 </ul>
@@ -227,9 +230,9 @@ All 5 tests pass (worst error 1.6e-6).</li>
 <li><strong>NumPy track:</strong> one seed for 25k epochs (the paper uses 80k) reached 4.3% and was still rising. The authors’ code is at 2–14% at 25k, so this run is consistent with it but does not test grokking.</li>
 </ul>
 
-<h2 id="eps">Robustness: Adam ε (not in the paper)</h2>
+<h2 id="eps">Robustness: Adam ε (not quantified in the paper)</h2>
 <figure><img src="fig/eps_robustness.png" alt="StableMax test accuracy and weight norm with eps 1e-25 vs 1e-8; Fig. 2 SC fraction and test accuracy with eps 1e-30 vs 1e-8"><figcaption>Authors’ code, three seeds per arm. Top: the Fig. 1 StableMax command. Bottom: Fig. 2 at train fraction 0.4; faint thick lines are ε = 1e-8.</figcaption></figure>
-<p>Upstream’s default <code>--adam_epsilon</code> is 1e-25; the Fig. 2 panel at 0.4 uses 1e-30. PyTorch’s default is 1e-8.</p>
+<p>Upstream’s default <code>--adam_epsilon</code> is 1e-25; the Fig. 2 panel at 0.4 uses 1e-30 and the Fig. 4 sparse-parity command 1e-18. PyTorch’s default is 1e-8. The paper’s Appendix I already says that a too-large Adam ε can halt grokking (citing Thilak et al., 2022) but gives no values; the experiment below measures that effect for the StableMax command.</p>
 <div class="tw"><table>
 <thead><tr><th>command</th><th>ε</th><th>test (end eval), seeds 42/1/2</th><th>‖θ‖ at 75k (seed 42)</th><th>train loss at 75k (seed 42)</th></tr></thead>
 <tbody>
@@ -245,7 +248,7 @@ All 5 tests pass (worst error 1.6e-6).</li>
 <li>With ε = 1e-8 the growth stops near ‖θ‖ ≈ 1e3, and test accuracy stays below 10% for all 80k epochs.</li>
 </ul></li>
 <li>We did not test longer training or other learning rates.</li>
-<li>In practice, StableMax’s grokking without regularization, as demonstrated, is tied to an unusually small Adam ε. It should not be expected with default optimizer settings.</li>
+<li>In practice, StableMax’s grokking without regularization, as demonstrated, is tied to an unusually small Adam ε. With this command (lr 0.01, 80k epochs) it did not occur at the default ε; whether a different learning rate or a longer budget recovers it is untested.</li>
 </ul>
 
 <h2 id="c3">C3: ⊥Grad (Fig. 1, 6)</h2>
@@ -288,8 +291,8 @@ All 5 tests pass (worst error 1.6e-6).</li>
 <tr><td>⊥Grad + Adam, lr 0.01, epoch ≈ 290 (3 seeds)</td><td>0.025 / 0.028 / 0.034</td><td>0.97 / 0.99 / 0.96</td></tr>
 </tbody></table></div>
 <ul>
-<li>After memorization, the raw gradient points mostly along the weights in every condition. ⊥Grad removes that component from the applied update. This is the paper’s mechanism.</li>
-<li>With a float32 loss, the alignment collapses at SC onset, to about 0.15.</li>
+<li>After memorization and before SC, the raw gradient points mostly along the output weights in every condition (cos(−grad, W<sub>out</sub>) 0.84–0.99). ⊥Grad removes that component from the applied update. This is the paper’s mechanism.</li>
+<li>With a float32 loss, both cosines drop sharply at SC onset (epoch ≈ 2.5k) and then fluctuate between about 0 and 0.6: cos(−grad, W<sub>out</sub>) falls to 0.00–0.35, consistent with the correct-class gradient vanishing under SC.</li>
 <li>The authors’ code logs no such cosine, so C4 was not checked on it or on the transformer.</li>
 <li>Indirect evidence from the authors’ code: without weight decay or ⊥Grad, ‖θ‖ keeps growing after 100% train accuracy. For softmax float64 it goes from 13.5 to 294 over 80k epochs. Under ⊥Grad the MLP stays at about 53.</li>
 </ul>

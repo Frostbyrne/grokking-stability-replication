@@ -83,7 +83,7 @@ Column notes:
   - product_mod (Fig 4, 100k): 0.985 / 0.999 / 0.971; test > 0.9 first at 70k / 60k / 75k.
   - sparse parity (Fig 4, 100k): 0.996 / 1.000 / 1.000; test > 0.9 first at 45k / 10k / 25k.
 - The softmax float64 control (Fig 1, 80k) does not generalize in any seed (final test 0.002-0.006), as the paper reports.
-- **Robustness finding the paper does not report:** the same StableMax add_mod command with `--adam_epsilon 1e-8` (PyTorch default) instead of the default 1e-25 **does not grok in 80k epochs in any seed** (final test 0.094 / 0.021 / 0.028).
+- **Robustness finding the paper mentions only qualitatively** (its Appendix I says a too-large Adam eps can stop grokking, without values): the same StableMax add_mod command with `--adam_epsilon 1e-8` (PyTorch default) instead of the default 1e-25 **does not grok in 80k epochs in any seed** (final test 0.094 / 0.021 / 0.028).
   - In the eps-1e-25 run (seed 42) the total weight L2 norm grows from 13.5 to about 19,650 by 80k epochs, and train loss falls to about 3e-15.
   - With eps = 1e-8 the norm saturates near 1,070 and train loss plateaus near 4e-7.
   - Our reading: once gradients fall far below 1e-8, Adam's eps damps the updates. With eps = 1e-25 Adam keeps taking roughly normalized steps however small the gradient.
@@ -112,7 +112,7 @@ Column notes:
 - Threads: upstream hard-codes `torch.set_num_threads(5)`. `scripts/launch.py` pins the thread count to 1 (4 runs share each 4-vCPU runner) by turning later `set_num_threads` calls into no-ops. The thread count can change the order of float reductions; it does not change the algorithm.
 - Seeds: the paper's figures use one run at seed 42. We also ran seeds 1 and 2 (`--seed`).
 - Robustness configs (`robust_*`) are NOT paper commands: they are the paper's Fig 2 float32/float64 and Fig 1 StableMax commands with `--adam_epsilon 1e-8` (the PyTorch default) instead of 1e-30 / 1e-25.
-- Fig 2: only the train_fraction 0.4 panel (float16/32/64) was run. The 0.6 and 0.7 panels and Fig 9 (SGD) were not run.
+- Fig 2: the campaign ran only the train_fraction 0.4 panel (float16/32/64). The 0.6 and 0.7 panels were run later (see Addendum); Fig 9 (SGD) was not run.
 - Fig 4: the add_mod StableMax 100k run was not run separately. The Fig 1 StableMax 80k run uses the same command apart from epoch count.
 - No epoch counts were cut in campaign run 47759568041: every config ran for the epochs in run_main_experiments.sh. Upstream logs metrics only every `--log_frequency` epochs (5000 for the 80k/100k runs), so "first epoch test > 0.9" can only be resolved to that grid.
 - Each run also copied upstream into its own working directory, because upstream writes `last_*.pt` and `loggs/` into cwd.
