@@ -1,0 +1,81 @@
+name: reproduce
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Plan file in .github/plans (without .json)"
+        required: true
+        default: timing
+      jobs:
+        description: "Optional comma-separated job ids to run (default: all in plan)"
+        required: false
+        default: ""
+
+concurrency:
+  group: reproduce-${{ github.ref }}-${{ inputs.plan }}-${{ inputs.jobs }}
+  cancel-in-progress: true
+
+env:
+  UPSTREAM_REPO: https://github.com/LucasPrietoAl/grokking-at-the-edge-of-numerical-stability
+  UPSTREAM_SHA: 720d2444df12b851d6cb417ab08cf125c822b2ae
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          PLAN: ${{ inputs.plan }}
+          WANT: ${{ inputs.jobs }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          plan = json.load(open(f".github/plans/{os.environ['PLAN']}.json"))
+          want = [j.strip() for j in os.environ["WANT"].split(",") if j.strip()]
+          ids = [j["id"] for j in plan["jobs"] if not want or j["id"] in want]
+          print("matrix=" + json.dumps({"job": ids}))
+          PY
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: ${{ inputs.plan }} / ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU torch + pandas
+        run: |
+          pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir pandas
+          python -c "import torch, pandas; print(torch.__version__, pandas.__version__, torch.get_num_threads())"
+          nproc; lscpu | grep -E 'Model name|^CPU\(s\)'
+      - name: Clone upstream at pinned SHA
+        run: |
+          git init upstream && cd upstream
+          git remote add origin "$UPSTREAM_REPO"
+          git fetch --depth 1 origin "$UPSTREAM_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$UPSTREAM_SHA"
+      - name: Run group
+        env:
+          PLAN: ${{ inputs.plan }}
+          JOB: ${{ matrix.job }}
+        run: python scripts/run_group.py ".github/plans/$PLAN.json" "$JOB" upstream out
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-${{ inputs.plan }}-${{ matrix.job }}
+          path: out/**
+          if-no-files-found: warn
+          retention-days: 30
