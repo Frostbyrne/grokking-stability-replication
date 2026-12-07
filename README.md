@@ -1,5 +1,7 @@
 # Replication: "Grokking at the Edge of Numerical Stability"
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943396.svg)](https://doi.org/10.5281/zenodo.24943396)
+
 An independent replication of Prieto, Barsbey, Mediano and Birdal, *Grokking at the Edge of Numerical Stability*, ICLR 2025 ([arXiv:2501.04697](https://arxiv.org/abs/2501.04697)). It has two tracks:
 
 1. the authors' unmodified code ([LucasPrietoAl/grokking-at-the-edge-of-numerical-stability](https://github.com/LucasPrietoAl/grokking-at-the-edge-of-numerical-stability) @ `720d244`), run with the paper's commands on CPU at seeds 42/1/2 (69 runs);
