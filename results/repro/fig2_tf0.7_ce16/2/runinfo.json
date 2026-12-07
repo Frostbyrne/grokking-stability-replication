@@ -1,0 +1,15 @@
+{
+  "config": "fig2_tf0.7_ce16",
+  "seed": 2,
+  "cmd_args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.7 --cross_entropy_dtype float16 --device cpu --seed 2",
+  "returncode": 0,
+  "runtime_s": 1193.7,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 2.0154,
+  "final_eval_test_acc_pct": 56.96,
+  "job": "x5",
+  "github_run_id": "47815951207",
+  "shards": 1
+}

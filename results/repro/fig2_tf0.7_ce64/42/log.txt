@@ -1,0 +1,103 @@
+Using device: cpu
+Starting training. Train dataset size: 8938, Test size: 3831
+Using AlgorithmicDataset
+cross_entropy
+Epoch 0: Training loss: 4.7274
+Epoch 500: Training loss: 0.2201
+Time taken for the last 500 epochs: 0.76 min
+Epoch 1000: Training loss: 0.0024
+Time taken for the last 500 epochs: 0.77 min
+Epoch 1500: Training loss: 0.0001
+Time taken for the last 500 epochs: 0.75 min
+Epoch 2000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.73 min
+Epoch 2500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.70 min
+Epoch 3000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.70 min
+Epoch 3500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.69 min
+Epoch 4000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.72 min
+Epoch 4500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.84 min
+Epoch 5000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.12 min
+Epoch 5500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.51 min
+Epoch 6000: Training loss: 0.0000
+Time taken for the last 500 epochs: 2.02 min
+Epoch 6500: Training loss: 0.0000
+Time taken for the last 500 epochs: 2.47 min
+Epoch 7000: Training loss: 0.0000
+Time taken for the last 500 epochs: 2.76 min
+Epoch 7500: Training loss: 0.0000
+Time taken for the last 500 epochs: 3.15 min
+CHECKPOINTED at next_epoch=7547
+Using device: cpu
+Starting training. Train dataset size: 8938, Test size: 3831
+Using AlgorithmicDataset
+cross_entropy
+RESUMED from /home/runner/work/grokking-stability-replication/grokking-stability-replication/work/fig2_tf0.7_ce64__42/ckpt.pt at epoch 7547
+Epoch 8000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.33 min
+Epoch 8500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.43 min
+Epoch 9000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.42 min
+Epoch 9500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.43 min
+Epoch 10000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.28 min
+Epoch 10500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.04 min
+Epoch 11000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.33 min
+Epoch 11500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.15 min
+Epoch 12000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.90 min
+Epoch 12500: Training loss: 0.0001
+Time taken for the last 500 epochs: 0.89 min
+Epoch 13000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.10 min
+Epoch 13500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.33 min
+Epoch 14000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.33 min
+Epoch 14500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.01 min
+Epoch 15000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.89 min
+Epoch 15500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.89 min
+Epoch 16000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.11 min
+CHECKPOINTED at next_epoch=16084
+Using device: cpu
+Starting training. Train dataset size: 8938, Test size: 3831
+Using AlgorithmicDataset
+cross_entropy
+RESUMED from /home/runner/work/grokking-stability-replication/grokking-stability-replication/work/fig2_tf0.7_ce64__42/ckpt.pt at epoch 16084
+Epoch 16500: Training loss: 0.0000
+Time taken for the last 500 epochs: 3.30 min
+Epoch 17000: Training loss: 0.0000
+Time taken for the last 500 epochs: 3.84 min
+Epoch 17500: Training loss: 0.0000
+Time taken for the last 500 epochs: 3.68 min
+Epoch 18000: Training loss: 0.0000
+Time taken for the last 500 epochs: 3.77 min
+Epoch 18500: Training loss: 0.0000
+Time taken for the last 500 epochs: 3.24 min
+CHECKPOINTED at next_epoch=18847
+Using device: cpu
+Starting training. Train dataset size: 8938, Test size: 3831
+Using AlgorithmicDataset
+cross_entropy
+RESUMED from /home/runner/work/grokking-stability-replication/grokking-stability-replication/work/fig2_tf0.7_ce64__42/ckpt.pt at epoch 18847
+Epoch 19000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.35 min
+Epoch 19500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.13 min
+Test set: Average loss: 1.0593, Accuracy: 88.54
+Saving run: add_mod|num_epochs-20000|train_fraction-0.7|log_frequency-500|lr-0.0005|batch_size-8938|cross_entropy_dtype-float64

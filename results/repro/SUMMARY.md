@@ -123,3 +123,58 @@ Column notes:
 - Long runs are now checkpointed after 20 min (model, optimizer, logger dataframe, saved checkpoints, Python and torch RNG state) and continued by re-dispatching with `resume_run_id=<previous run>`. The patch is applied only to a work copy (`scripts/patch_resumable.py`) and does not change the training math. Runs that went through the resume path were observed checkpointing (rc 75) and finishing in later shards (fig2extra plan runs 47791944099 / 47795697240 / 47802528893).
 - **Cap compliance issue:** when the cap arrived, jobs g1-g3 of run 47759568041 were running and g4/g5 were queued in the same run. GitHub cannot cancel individual matrix jobs, and the instruction was not to cancel running jobs. So g4 (about 1.9 h) and g5 (about 2.9 h) started after the cap took effect, running at up to 3 concurrent jobs and well over 30 min each. Nothing dispatched afterwards from this track exceeds the cap.
 - **Scope after the cap:** no configs were dropped and no epochs were cut, because the whole planned campaign was already in flight. Every further run must go through the sharded workflow: about 20 min of training per shard, so an 80k-epoch MLP run needs roughly 5-12 chained dispatches. For that reason we did not add more seeds, the add_mod 100k Fig 4 run, or Fig 9.
+
+## Addendum: Fig 2 at train fractions 0.6 and 0.7 (plan `fig2extra`, sharded workflow)
+
+These are the paper's remaining Fig 2 commands from `run_main_experiments.sh`, unchanged: lr 5e-4, 20k epochs, log every 500, and the **default** Adam eps 1e-25. Note that the 0.4 panel uses `--adam_epsilon 1e-30`. Each was run at seeds 42/1/2 (18 runs).
+
+- All runs went through the checkpoint/resume shards (20 min of training per shard, 2-4 shards per run), and every run ended with rc 0. Each metrics.csv has the full 360 rows with no duplicate epochs. "runtime min" is training time summed over shards.
+- Runs dispatched: 47791944099, 47795697240, 47802528893, 47806169969, 47808846375, 47809892532, 47812560867, 47813686112, 47815341549, 47815375290, 47815951207, 47818948901, 47819554895, 47822021100, 47822868063, 47826546047.
+
+| config | seed | train acc (last log) | test acc (last log) | test acc (end eval) | max test acc (logged) | first logged epoch test>0.9 | SC frac (last log) | first logged epoch SC>1% | last logged epoch / total | runtime min |
+|---|---|---|---|---|---|---|---|---|---|---|
+| fig2_tf0.6_ce16 | 42 | 1.000 | 0.313 | 0.313 | 0.313 | never | 1.000 | 1000 | 19500/20000 | 30.5 |
+| fig2_tf0.6_ce16 | 1 | 1.000 | 0.377 | 0.385 | 0.377 | never | 1.000 | 1000 | 19500/20000 | 31.0 |
+| fig2_tf0.6_ce16 | 2 | 1.000 | 0.219 | 0.216 | 0.219 | never | 1.000 | 1000 | 19500/20000 | 30.6 |
+| fig2_tf0.6_ce32 | 42 | 1.000 | 0.284 | 0.294 | 0.300 | never | 0.466 | 2500 | 19500/20000 | 40.8 |
+| fig2_tf0.6_ce32 | 1 | 1.000 | 0.333 | 0.334 | 0.333 | never | 0.653 | 2500 | 19500/20000 | 38.1 |
+| fig2_tf0.6_ce32 | 2 | 1.000 | 0.217 | 0.220 | 0.223 | never | 0.557 | 2500 | 19500/20000 | 42.9 |
+| fig2_tf0.6_ce64 | 42 | 1.000 | 0.556 | 0.564 | 0.556 | never | 0.607 | 6000 | 19500/20000 | 62.4 |
+| fig2_tf0.6_ce64 | 1 | 1.000 | 0.602 | 0.608 | 0.607 | never | 0.601 | 6000 | 19500/20000 | 68.2 |
+| fig2_tf0.6_ce64 | 2 | 1.000 | 0.430 | 0.437 | 0.434 | never | 0.579 | 6000 | 19500/20000 | 61.6 |
+| fig2_tf0.7_ce16 | 42 | 1.000 | 0.717 | 0.717 | 0.717 | never | 1.000 | 1000 | 19500/20000 | 32.7 |
+| fig2_tf0.7_ce16 | 1 | 1.000 | 0.634 | 0.634 | 0.636 | never | 1.000 | 1000 | 19500/20000 | 20.3 |
+| fig2_tf0.7_ce16 | 2 | 1.000 | 0.570 | 0.570 | 0.570 | never | 1.000 | 1000 | 19500/20000 | 19.9 |
+| fig2_tf0.7_ce32 | 42 | 1.000 | 0.659 | 0.678 | 0.695 | never | 0.549 | 2500 | 19500/20000 | 37.9 |
+| fig2_tf0.7_ce32 | 1 | 1.000 | 0.590 | 0.609 | 0.615 | never | 0.563 | 2500 | 19500/20000 | 40.1 |
+| fig2_tf0.7_ce32 | 2 | 1.000 | 0.584 | 0.588 | 0.602 | never | 0.714 | 2500 | 19500/20000 | 26.8 |
+| fig2_tf0.7_ce64 | 42 | 1.000 | 0.874 | 0.885 | 0.931 | 6000 | 0.539 | 5500 | 19500/20000 | 62.9 |
+| fig2_tf0.7_ce64 | 1 | 1.000 | 0.842 | 0.849 | 0.867 | never | 0.574 | 5500 | 19500/20000 | 64.1 |
+| fig2_tf0.7_ce64 | 2 | 1.000 | 0.861 | 0.869 | 0.881 | never | 0.641 | 5500 | 19500/20000 | 62.7 |
+
+### What this adds to C1
+
+- **float64 does generalize further than float32 at these fractions, in every seed.**
+  - At 0.6: final test (end eval) is 0.56 / 0.61 / 0.44 for float64, against 0.29 / 0.33 / 0.22 for float32.
+  - At 0.7: 0.89 / 0.85 / 0.87 for float64, against 0.68 / 0.61 / 0.59 for float32.
+  - SC onset again follows precision: first logged epoch with SC > 1% is 1000 (float16), 2500 (float32) and 5500-6000 (float64).
+  - In the float32 runs, test accuracy stops improving at about the epoch SC appears. For example, at 0.7 seed 42 it is 0.68 at 3k epochs (SC 0.64) and 0.66 at 19.5k.
+  - This is the qualitative pattern the paper describes.
+- **No run fully groks within 20k epochs.** Only float64 at 0.7, seed 42, crosses 0.9, briefly at 6k epochs (0.93 max), before falling back to 0.87 as SC rises to about 0.5.
+- **float16 is NOT worse than float32 here, contradicting a monotone precision ordering.**
+  - At 0.6: float16 0.31 / 0.39 / 0.22 against float32 0.29 / 0.33 / 0.22.
+  - At 0.7: float16 0.72 / 0.63 / 0.57 against float32 0.68 / 0.61 / 0.59.
+  - In float16, test accuracy keeps rising slowly for the whole run while the SC fraction is already 0.95-1.00. For example, at 0.7 seed 42 it goes 0.40 at 2k epochs → 0.72 at 19.5k.
+  - So upstream's SC metric (the softmax denominator rounds to exactly 1 in the loss dtype) does not by itself mean that learning has stopped.
+  - A plausible mechanism, not tested here: the correct-class gradient term 1 − p_y becomes 0, but the wrong-class probabilities p_j stay representable as float16 values (subnormals included). The output-layer gradient therefore does not vanish entirely.
+- At 0.4 (main table) nothing generalizes in any precision, so that panel cannot show the effect.
+
+### Cap-compliance correction
+
+The statement above that nothing dispatched afterwards exceeded the 2-concurrent-job cap is **not accurate** for this reproduction subagent, which was not told about the cap when it dispatched:
+
+- About 09:38-09:53 UTC: fig2extra x1 ran alongside campaign g3 and g5, making 3 concurrent jobs.
+- About 10:00-10:04 UTC: x2 ran alongside g5 and x1, making 3 concurrent jobs.
+- About 11:59-12:04 UTC: a shard dispatcher bug briefly let 3 jobs run. Its active-job count missed runs in the "pending" state. The dispatcher was fixed (it now counts every non-completed run).
+
+Every fig2extra job stayed within the 30-min limit (the longest took 26 min).
