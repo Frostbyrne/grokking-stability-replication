@@ -10,9 +10,17 @@ on:
         description: "Optional comma-separated job ids to run (default: all in plan)"
         required: false
         default: ""
+      resume_run_id:
+        description: "Run id of the previous shard of this plan (continue its checkpoints); empty = start fresh"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read   # cross-run artifact download for resume
 
 concurrency:
-  group: reproduce-${{ github.ref }}-${{ inputs.plan }}-${{ inputs.jobs }}
+  group: reproduce-${{ github.ref }}-${{ inputs.plan }}-${{ inputs.jobs }}-${{ inputs.resume_run_id }}
   cancel-in-progress: true
 
 env:
@@ -42,10 +50,13 @@ jobs:
   run:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 345
+    # Shared-account cap: <=2 concurrent jobs, each < ~30 min. Long runs are
+    # checkpointed after GROK_TIME_BUDGET s and continued by re-dispatching with
+    # resume_run_id=<previous run id>.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     name: ${{ inputs.plan }} / ${{ matrix.job }}
     steps:
@@ -66,12 +77,23 @@ jobs:
           git fetch --depth 1 origin "$UPSTREAM_SHA"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$UPSTREAM_SHA"
+      - name: Fetch previous shard
+        if: inputs.resume_run_id != ''
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: repro-${{ inputs.plan }}-${{ matrix.job }}
+          path: prev
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
       - name: Run group
-        timeout-minutes: 325
+        timeout-minutes: 25
         env:
+          GROK_RESUMABLE: "1"
+          GROK_TIME_BUDGET: "1200"
           PLAN: ${{ inputs.plan }}
           JOB: ${{ matrix.job }}
-        run: python scripts/run_group.py ".github/plans/$PLAN.json" "$JOB" upstream out
+        run: python scripts/run_group.py ".github/plans/$PLAN.json" "$JOB" upstream out prev
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
