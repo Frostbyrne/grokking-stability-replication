@@ -1,0 +1,19 @@
+{
+ "out": "results/c1_f64/seed0.csv",
+ "seed": 0,
+ "op": "add_mod",
+ "train_frac": 0.4,
+ "epochs": 7000,
+ "log_every": 50,
+ "lr": 0.0005,
+ "beta2": 0.99,
+ "eps": 1e-30,
+ "weight_decay": 0.0,
+ "loss": "softmax",
+ "ce_dtype": "float64",
+ "orthograd": false,
+ "stop_test_acc": null,
+ "stop_patience": 1000,
+ "n_train": 5107,
+ "n_test": 7662
+}

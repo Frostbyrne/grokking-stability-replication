@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this replication, please cite it and the original paper."
+title: "Replication of 'Grokking at the Edge of Numerical Stability'"
+type: software
+authors:
+  - alias: Frostbyrne
+repository-code: "https://github.com/Frostbyrne/grokking-stability-replication"
+url: "https://frostbyrne.github.io/grokking-stability-replication/"
+license: MIT
+version: 1.0.0
+date-released: 2026-12-07
+keywords:
+  - grokking
+  - replication
+  - reproducibility
+  - numerical-stability
+  - deep-learning
+references:
+  - type: conference-paper
+    title: "Grokking at the Edge of Numerical Stability"
+    authors:
+      - family-names: Prieto
+        given-names: Lucas
+      - family-names: Barsbey
+        given-names: Melih
+      - family-names: Mediano
+        given-names: Pedro A. M.
+      - family-names: Birdal
+        given-names: Tolga
+    collection-title: "International Conference on Learning Representations (ICLR)"
+    year: 2025
+    identifiers:
+      - type: other
+        value: "arXiv:2501.04697"
+  - type: software
+    title: "grokking-at-the-edge-of-numerical-stability"
+    authors:
+      - family-names: Prieto
+        given-names: Lucas
+    repository-code: "https://github.com/LucasPrietoAl/grokking-at-the-edge-of-numerical-stability"
+    commit: 720d2444df12b851d6cb417ab08cf125c822b2ae
+    license: MIT

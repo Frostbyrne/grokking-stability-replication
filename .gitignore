@@ -1,7 +1,9 @@
-upstream/
+/upstream/
 .venv/
 __pycache__/
 results/raw/
 work/
 out/
 results/repro/_artifacts/
+indep/results/*.pid
+indep/results/nohup*.out

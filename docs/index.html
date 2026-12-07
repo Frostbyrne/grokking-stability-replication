@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replication: Grokking at the Edge of Numerical Stability</title>
+<meta name="description" content="Independent replication of Prieto et al., Grokking at the Edge of Numerical Stability (ICLR 2025): the authors' code across seeds plus a from-scratch NumPy re-implementation.">
+<style>
+:root{color-scheme:light dark;--bg:#fcfcfb;--fg:#0b0b0b;--fg2:#52514e;--rule:#e4e3df;--card:#f3f2ef;--link:#1f63b8;--code:#efeeea;
+--ok:#0e7a52;--part:#9a6700;--no:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--fg:#f0efec;--fg2:#c3c2b7;--rule:#3a3a37;--card:#242423;--link:#7fb2f0;--code:#2a2a28;
+--ok:#4cc38a;--part:#e0b146;--no:#f0817f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:1.7rem;line-height:1.25;margin:.5rem 0 1rem}
+h2{font-size:1.3rem;margin-top:2.5rem;padding-top:.5rem;border-top:1px solid var(--rule)}
+h3{font-size:1.08rem;margin-top:1.8rem}
+a{color:var(--link)}
+p,li{max-width:75ch}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--code);border-radius:4px}
+code{padding:.1em .3em}
+pre{padding:.8rem;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.tw{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;font-size:.92rem;min-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{color:var(--fg2);font-weight:600}
+figure{margin:1.2rem 0}
+figure img{width:100%;height:auto;display:block;background:#fcfcfb;border-radius:6px;border:1px solid var(--rule)}
+figcaption{color:var(--fg2);font-size:.9rem;margin-top:.4rem}
+.meta{color:var(--fg2);font-size:.95rem}
+.v{font-weight:700;white-space:nowrap}
+.v.ok{color:var(--ok)}.v.part{color:var(--part)}.v.no{color:var(--no)}
+.note{background:var(--card);border-left:4px solid var(--part);padding:.7rem 1rem;border-radius:4px;margin:1rem 0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+.thumbs figure{margin:0}
+nav.toc{background:var(--card);padding:.6rem 1rem;border-radius:6px;font-size:.95rem}
+nav.toc a{margin-right:.9rem;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<p class="meta">Independent replication · December 2026 · <a href="https://github.com/Frostbyrne/grokking-stability-replication">repository</a></p>
+<h1>Replication of “Grokking at the Edge of Numerical Stability”</h1>
+<p>Paper: Lucas Prieto, Melih Barsbey, Pedro A. M. Mediano, Tolga Birdal. <em>Grokking at the Edge of Numerical Stability.</em> ICLR 2025. <a href="https://arxiv.org/abs/2501.04697">arXiv:2501.04697</a>.
+Authors’ code: <a href="https://github.com/LucasPrietoAl/grokking-at-the-edge-of-numerical-stability">LucasPrietoAl/grokking-at-the-edge-of-numerical-stability</a>, commit <code>720d2444df12b851d6cb417ab08cf125c822b2ae</code> (MIT licence).</p>
+<p>We are not affiliated with the authors. Their public code made this replication much easier: it ships commands for every figure (<code>run_main_experiments.sh</code>) and the notebook that produced the plots (<code>paper_plots.ipynb</code>). Where our results differ from the paper we say so. In several places the difference is also visible in the authors’ own plotted outputs.</p>
+<p>There are two tracks:</p>
+<ol>
+<li><strong>Reproduction.</strong> The authors’ unmodified training code, run with the paper’s commands on GitHub Actions CPU runners. Seeds are 42 (the authors’ default), 1 and 2. All 69 runs finished.</li>
+<li><strong>Independent re-implementation.</strong> A from-scratch NumPy MLP with manual backprop and gradient checks, run on 2 local CPU cores at reduced budgets (16 runs).</li>
+</ol>
+<nav class="toc"><a href="#tldr">Verdicts</a><a href="#setup">Setup</a><a href="#c1">C1</a><a href="#c2">C2</a><a href="#eps">Adam ε</a><a href="#c3">C3</a><a href="#c4">C4</a><a href="#overlay">NumPy vs authors</a><a href="#dev">Deviations</a><a href="#lim">Limitations</a><a href="#rerun">Rerun</a></nav>
+
+<h2 id="tldr">Verdicts</h2>
+<div class="tw"><table>
+<thead><tr><th>Claim</th><th>Verdict</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td><strong>C1</strong> (Fig. 2). Without regularization, Softmax Collapse (SC) halts learning. More precision in the loss delays SC and lets test accuracy rise further.</td><td><span class="v part">Partially reproduced</span></td><td>
+<ul>
+<li><strong>Reproduced:</strong> SC onset is ordered float16 &lt; float32 &lt; float64 in every seed and every train fraction.</li>
+<li><strong>Reproduced:</strong> at train fractions 0.6 and 0.7, float64 ends well above float32 in 3/3 seeds. At 0.6: 0.44–0.61 vs 0.22–0.33. At 0.7: 0.85–0.89 vs 0.59–0.68. float32 test accuracy flattens when SC appears.</li>
+<li><strong>NumPy:</strong> at 0.7, float64 reaches 0.72–0.80 vs 0.56–0.58 for float32 (2/2 seeds).</li>
+<li><strong>Not reproduced:</strong> on CPU, float16 is <em>not</em> worse than float32 (0.57–0.72 vs 0.59–0.68 at 0.7). Its test accuracy keeps rising while 100% of samples are in SC.</li>
+<li><strong>Caveats:</strong> no Fig. 2 run fully groks within 20k epochs. At train fraction 0.4 nothing generalizes in any precision, as in the authors’ own plot. Avoiding SC there (float64 with ε = 1e-8) still leaves test accuracy at chance.</li>
+</ul></td></tr>
+<tr><td><strong>C2</strong> (Fig. 1, 4). StableMax with a float64 loss groks without regularization on add, product and sparse parity.</td><td><span class="v ok">Reproduced</span> (authors’ code), <span class="v part">depends on Adam ε</span></td><td>
+<ul>
+<li><strong>Reproduced:</strong> 9/9 runs grok. Add mod reaches 0.93–1.00, product 0.98–1.00, parity 1.00. The softmax float64 control stays ≤ 0.007.</li>
+<li><strong>Depends on ε:</strong> with Adam ε = 1e-8 instead of upstream’s 1e-25, StableMax add mod does not grok in 80k epochs (0.02–0.10, 3/3 seeds).</li>
+<li><strong>NumPy:</strong> one seed for 25k epochs reached 4.3%. That is not long enough to test the claim, but it agrees with the authors’ code at 25k (2–14%).</li>
+</ul></td></tr>
+<tr><td><strong>C3</strong> (Fig. 1, 6). ⊥Grad gives fast grokking without weight decay, for an MLP and a transformer.</td><td><span class="v ok">Reproduced</span></td><td>
+<ul>
+<li><strong>Authors’ code:</strong> 14/15 ⊥Grad runs exceed 0.9 test accuracy.</li>
+<li><strong>MLP:</strong> 1.00 by epoch 110–120.</li>
+<li><strong>Transformer:</strong> 1.00 by epoch 600–800. With weight decay 1.5 this takes 1200–1400 epochs; with no regularization the transformer stays ≤ 0.04.</li>
+<li><strong>Exception:</strong> the Fig. 6 MLP ⊥AdamW run at seed 42 ends at 0.82. The authors’ own plotted output shows ≈ 0.80 for the same run.</li>
+<li><strong>NumPy:</strong> 3/3 seeds reach 1.00.</li>
+</ul></td></tr>
+<tr><td><strong>C4</strong>. Late in training the gradient aligns with the naive-loss-minimization (NLM) direction, i.e. scaling the weights or logits.</td><td><span class="v ok">Reproduced</span> (MLP, NumPy track only)</td><td>
+<ul>
+<li>After memorization with plain Adam, cos(update, W<sub>out</sub>) = 0.91–0.92. With StableMax it is 0.96–0.97. The paper reports “up to 0.9”.</li>
+<li>⊥Grad removes this component: about 0.03.</li>
+<li>Not measured on the authors’ code; their logger has no such metric.</li>
+</ul></td></tr>
+</tbody></table></div>
+
+<div class="note">
+<strong>Additional findings</strong>
+<ul>
+<li><strong>Adam ε matters.</strong> StableMax grokking here relies on the authors’ near-zero ε = 1e-25.
+<ul>
+<li>With ε = 1e-8, ‖θ‖ saturates near 1.1e3 instead of growing to about 2e4.</li>
+<li>Train loss plateaus near 4e-7 instead of falling to 3e-15.</li>
+<li>Test accuracy stays below 10% for all 80k epochs.</li>
+</ul></li>
+<li><strong>The authors’ results reproduce faithfully on CPU.</strong> At seed 42 our curves closely match the authors’ plotted outputs, except for the float16 arm of Fig. 2. For example:
+<ul>
+<li>Fig. 2 at 0.7, float64: peaks at 0.93 near epoch 6–7k and ends near 0.88.</li>
+<li>SC passes 50% at 2k, 3k and 7k epochs for float16, float32 and float64.</li>
+<li>The sparse parity and product mod trajectories match as well.</li>
+</ul></li>
+<li><strong>Plotting detail in the notebook.</strong> The Fig. 6 transformer cell of <code>paper_plots.ipynb</code> assumes <code>log_frequency = 500</code>, but the run logs every 200 epochs. That cell’s x-axis is therefore stretched by 2.5×. On the true axis the authors’ curves match ours: ⊥Grad passes 90% at about epoch 600, weight decay at about 1200. We could not check whether the published Fig. 6 uses this cell’s output.</li>
+</ul>
+</div>
+
+<h2 id="setup">Setup</h2>
+<h3>Reproduction track (authors’ code)</h3>
+<ul>
+<li><strong>Code.</strong> Upstream at <code>720d2444df12b851d6cb417ab08cf125c822b2ae</code>, cloned in CI and checked against that SHA. The training code is unmodified.
+<ul>
+<li><code>scripts/launch.py</code> only pins the torch thread count to 1. Upstream hard-codes <code>set_num_threads(5)</code>; with 1 thread, 4 runs can share a runner.</li>
+<li>The Fig. 2 runs at 0.6 and 0.7 had to fit a 30-minute CI job limit. For these, <code>scripts/patch_resumable.py</code> adds checkpoint/resume to a work copy.</li>
+<li>The checkpoint covers model, optimizer, logger, and Python and torch RNG state, so the training math is unchanged. Every resumed log has all 360 rows and no duplicates.</li>
+</ul></li>
+<li><strong>Commands.</strong> Exactly those in upstream <code>run_main_experiments.sh</code>, plus <code>--device cpu --seed S</code>.
+<ul>
+<li>Each run’s exact command line is in <code>results/repro/&lt;config&gt;/&lt;seed&gt;/runinfo.json</code>.</li>
+<li>The <code>robust_*</code> configs are not paper commands. They differ only in <code>--adam_epsilon 1e-8</code>.</li>
+</ul></li>
+<li><strong>Seeds.</strong> 42 (the paper’s single-run default), 1 and 2.</li>
+<li><strong>Hardware and software.</strong> GitHub Actions <code>ubuntu-latest</code> with 4 vCPU (AMD EPYC or Intel Xeon, mixed across jobs), Python 3.12, torch 2.15.0+cpu. The authors used CUDA, and CPU and GPU kernels round differently.</li>
+<li><strong>Workflow.</strong> <code>.github/workflows/reproduce.yml</code>. Campaign run 47759568041 has 51 runs. The Fig. 2 runs at 0.6 and 0.7 add 18 more, split over 16 dispatches that are listed in <code>results/repro/SUMMARY.md</code>.</li>
+<li><strong>Logging grid.</strong> Upstream logs every <code>log_frequency</code> epochs, which is 5000 for the 80k and 100k runs. Epochs at which a threshold is first crossed are only resolved to that grid.</li>
+</ul>
+<h3>Independent track (NumPy)</h3>
+<ul>
+<li><strong>Code.</strong> <code>indep/grok_np.py</code>, using NumPy 2.5.5 and Python 3.14, with no torch.
+<ul>
+<li>Data: add or product mod 113, with one-hot (a,b) inputs.</li>
+<li>Model: a bias-free 226-200-200-113 ReLU MLP with float32 weights and PyTorch-default Kaiming-uniform init.</li>
+<li>Training: full-batch, with the torch Adam update rule and configurable ε and β<sub>2</sub>.</li>
+<li>Loss: softmax cross-entropy computed in float32 or float64, with the logit gradient formed in that dtype; or StableMax cross-entropy.</li>
+<li>⊥Grad: per tensor, project out the weight direction, rescale the gradient to its original norm, then apply Adam.</li>
+</ul></li>
+<li><strong>Logged quantities.</strong>
+<ul>
+<li>Three SC indicators: max-shifted Σexp == 1 (the paper’s and upstream’s definition), correct-class gradient == 0, and loss == 0. All three were identical in every softmax run.</li>
+<li>Weight norms.</li>
+<li>Cosines of the gradient and of the update with the weights.</li>
+</ul></li>
+<li><strong>Tests.</strong> <code>indep/tests/test_grad.py</code> checks:
+<ul>
+<li>both losses against float64 finite differences;</li>
+<li>⊥Grad orthogonality and norm;</li>
+<li>a hand-computed Adam step;</li>
+<li>the one-hot gather.</li>
+</ul>
+All 5 tests pass (worst error 1.6e-6).</li>
+<li><strong>Seeds and data.</strong> Seeds 0–2. Splits and inits come from the NumPy RNG, so they differ from the torch seed-42 split. Data is not reshuffled each epoch; in full-batch training that only affects summation order.</li>
+<li><strong>Hardware.</strong> A laptop CPU (Intel i7-1065G7), 2 cores, <code>nice 19</code>, 1 thread per process, on a heavily shared machine, at about 0.3–0.6 s per epoch.</li>
+<li><strong>Hyperparameters follow upstream.</strong>
+<ul>
+<li>C3: lr 0.01, β<sub>2</sub> 0.99, ε 1e-25.</li>
+<li>C1: lr 5e-4, β<sub>2</sub> 0.99, ε 1e-25, train fraction 0.7.</li>
+<li>C2: lr 0.01, β<sub>2</sub> 0.999, ε 1e-25.</li>
+</ul></li>
+</ul>
+
+<h2 id="c1">C1: Softmax Collapse and floating-point precision (Fig. 2)</h2>
+<figure><img src="fig/c1_fig2_precision.png" alt="Test accuracy and SC fraction versus epoch for float16/32/64 loss at train fractions 0.4, 0.6, 0.7, three seeds each"><figcaption>Authors’ code, add mod 113, lr 5e-4, 20k epochs. Colour shows the loss dtype and line style the seed. The dash-dot line is chance (1/113).</figcaption></figure>
+<p>The table gives test accuracy at the end-of-run evaluation for seeds 42 / 1 / 2. Train accuracy is 1.00 in every run.</p>
+<div class="tw"><table>
+<thead><tr><th>train fraction</th><th>float16 loss</th><th>float32 loss</th><th>float64 loss</th><th>first logged epoch with SC &gt; 1% (f16 / f32 / f64)</th></tr></thead>
+<tbody>
+<tr><td>0.4 (ε 1e-30)</td><td>0.001 / 0.001 / 0.001</td><td>0.001 / 0.000 / 0.001</td><td>0.001 / 0.002 / 0.002</td><td>1500 / 3000 / 6500</td></tr>
+<tr><td>0.6 (ε 1e-25)</td><td>0.31 / 0.38 / 0.22</td><td>0.29 / 0.33 / 0.22</td><td>0.56 / 0.61 / 0.44</td><td>1000 / 2500 / 6000</td></tr>
+<tr><td>0.7 (ε 1e-25)</td><td>0.72 / 0.63 / 0.57</td><td>0.68 / 0.61 / 0.59</td><td>0.89 / 0.85 / 0.87 (max 0.93 / 0.87 / 0.88)</td><td>1000 / 2500 / 5500</td></tr>
+</tbody></table></div>
+<h3>Consistent with the paper</h3>
+<ul>
+<li>SC sets in later as precision increases, identically across seeds.</li>
+<li>At 0.6 and 0.7 the SC fraction passes 50% at exactly the epochs marked in the authors’ plot: 2k, 3k and 7k for float16, float32 and float64.</li>
+<li>float64 generalizes clearly further than float32 in every seed.</li>
+<li>float32 test accuracy flattens where SC appears.</li>
+<li>Our seed-42 float32 and float64 curves are close to the authors’ plotted ones.</li>
+</ul>
+<h3>Differs from the paper</h3>
+<ul>
+<li><strong>float16 is not the worst precision on CPU.</strong>
+<ul>
+<li>At 0.7, seed 42, our float16 test accuracy climbs from 0.47 at 2.5k epochs to 0.72 at 20k. Over the same period 100% of samples are in SC from about 2.5k epochs on.</li>
+<li>In the authors’ plot (GPU), float16 flattens at about 49% at 0.7 and about 14% at 0.6, below float32.</li>
+<li>A plausible but untested cause: <code>log_softmax(…, dtype=float16)</code> rounds differently on CPU and CUDA.</li>
+<li>Whatever the cause, the SC indicator (Σexp == 1) does not by itself imply that learning has stopped.</li>
+</ul></li>
+<li><strong>No run fully groks within the Fig. 2 budget.</strong> The best run, float64 at 0.7 with seed 42, touches 0.93 and then falls back to 0.87–0.89.</li>
+<li><strong>SC in float32 and float64 oscillates</strong> between about 10% and 75% instead of saturating. Learning seems to stall and resume rather than halt outright.</li>
+</ul>
+<h3>Train fraction 0.4</h3>
+<ul>
+<li>No precision generalizes in any seed: logged test accuracy never exceeds 0.008. The authors’ own plot for this panel shows the same, so this panel cannot test the generalization half of C1.</li>
+<li>With ε = 1e-8 and a float64 loss, SC never occurs, yet test accuracy stays at chance. Avoiding SC is not sufficient here.</li>
+</ul>
+<h3>NumPy track</h3>
+<p>Train fraction 0.7. Seed 0 ran to 5000 epochs and seed 1 to 3500.</p>
+<ul>
+<li>float32 peaks at 0.56 / 0.61 and plateaus as SC rises to 33–53%.</li>
+<li>float64 tracks float32 until SC sets in, then keeps rising, to 0.80 (seed 0) and 0.72 (seed 1). Its SC fraction stays ≤ 0.4%.</li>
+<li>Setting ε = 1e-8 with float32 made no material difference (0.59 at 4000 epochs).</li>
+<li>float16 was not run, because a NumPy float16 path is not equivalent to torch’s float16 <code>log_softmax</code>.</li>
+</ul>
+<div class="thumbs">
+<figure><img src="fig/upstream/authors_fig2_tf0.7.png" alt="Authors' plotted output, Fig. 2, train fraction 0.7"><figcaption>Authors’ notebook output, train fraction 0.7. Blue is float16, orange float32, green float64; dashed lines are train accuracy and dotted lines mark 50% SC. Y-axis 0–100%.</figcaption></figure>
+<figure><img src="fig/upstream/authors_fig2_tf0.6.png" alt="Authors' plotted output, Fig. 2, train fraction 0.6"><figcaption>Authors’ notebook output, train fraction 0.6.</figcaption></figure>
+<figure><img src="fig/upstream/authors_fig2_tf0.4.png" alt="Authors' plotted output, Fig. 2, train fraction 0.4"><figcaption>Authors’ notebook output, train fraction 0.4. Test accuracy is about 0 for all dtypes.</figcaption></figure>
+</div>
+
+<h2 id="c2">C2: StableMax without regularization (Fig. 1, 4)</h2>
+<figure><img src="fig/c2_stablemax.png" alt="Test accuracy versus epoch for StableMax on add mod, product mod, sparse parity; softmax control on add mod"><figcaption>Authors’ code, logged every 5000 epochs. Chance is 1/113 for the modular tasks and 0.5 for parity.</figcaption></figure>
+<p>Cells give end-of-run test accuracy, with the first logged epoch above 0.9 in brackets.</p>
+<div class="tw"><table>
+<thead><tr><th>task (command)</th><th>seed 42</th><th>seed 1</th><th>seed 2</th></tr></thead>
+<tbody>
+<tr><td>add mod 113, StableMax, 80k</td><td>0.990 (50k)</td><td>0.927 (75k)</td><td>0.997 (55k)</td></tr>
+<tr><td>add mod 113, softmax float64 control, 80k</td><td>0.007</td><td>0.002</td><td>0.007</td></tr>
+<tr><td>product mod 113, StableMax, 100k</td><td>0.987 (70k)</td><td>0.999 (60k)</td><td>0.978 (75k)</td></tr>
+<tr><td>sparse parity (n=40, k=3), StableMax, 100k</td><td>0.996 (45k)</td><td>1.000 (10k)</td><td>1.000 (25k)</td></tr>
+</tbody></table></div>
+<ul>
+<li>C2 is reproduced with the authors’ hyperparameters in every seed and task.</li>
+<li>Grokking time varies a lot between seeds: add mod crosses 0.9 anywhere from 50k to 75k epochs.</li>
+<li>Seed-42 trajectories match the authors’ plotted outputs closely. Add mod is about 0.74 at 40k in both, and parity shows the same dip from 0.67 to 0.62 at 5–10k.</li>
+<li>Upstream’s SC metric is always computed with softmax, so its value of 1.0 for StableMax runs does not describe the optimized loss.</li>
+<li><strong>NumPy track:</strong> one seed for 25k epochs (the paper uses 80k) reached 4.3% and was still rising. The authors’ code is at 2–14% at 25k, so this run is consistent with it but does not test grokking.</li>
+</ul>
+
+<h2 id="eps">Robustness: Adam ε (not in the paper)</h2>
+<figure><img src="fig/eps_robustness.png" alt="StableMax test accuracy and weight norm with eps 1e-25 vs 1e-8; Fig. 2 SC fraction and test accuracy with eps 1e-30 vs 1e-8"><figcaption>Authors’ code, three seeds per arm. Top: the Fig. 1 StableMax command. Bottom: Fig. 2 at train fraction 0.4; faint thick lines are ε = 1e-8.</figcaption></figure>
+<p>Upstream’s default <code>--adam_epsilon</code> is 1e-25; the Fig. 2 panel at 0.4 uses 1e-30. PyTorch’s default is 1e-8.</p>
+<div class="tw"><table>
+<thead><tr><th>command</th><th>ε</th><th>test (end eval), seeds 42/1/2</th><th>‖θ‖ at 75k (seed 42)</th><th>train loss at 75k (seed 42)</th></tr></thead>
+<tbody>
+<tr><td>Fig. 1 StableMax add mod, 80k</td><td>1e-25 (upstream)</td><td>0.990 / 0.927 / 0.997</td><td>1.97e4</td><td>2.9e-15</td></tr>
+<tr><td>same</td><td><strong>1e-8</strong></td><td><strong>0.097 / 0.021 / 0.029</strong></td><td>1.07e3</td><td>3.6e-7</td></tr>
+<tr><td>Fig. 2 at 0.4, float32</td><td>1e-30 → 1e-8</td><td>0.001 / 0.000 / 0.001 → 0.001 / 0.000 / 0.000</td><td></td><td></td></tr>
+<tr><td>Fig. 2 at 0.4, float64</td><td>1e-30 → 1e-8</td><td>0.001 / 0.002 / 0.002 → 0.001 / 0.001 / 0.001 (SC never occurs)</td><td></td><td></td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>Our reading.</strong> Once gradients fall far below ε, Adam’s step shrinks roughly in proportion to gradient/ε.
+<ul>
+<li>With ε = 1e-25, Adam keeps taking roughly normalized steps however small the gradient. Under StableMax the weights keep growing, and grokking follows.</li>
+<li>With ε = 1e-8 the growth stops near ‖θ‖ ≈ 1e3, and test accuracy stays below 10% for all 80k epochs.</li>
+</ul></li>
+<li>We did not test longer training or other learning rates.</li>
+<li>In practice, StableMax’s grokking without regularization, as demonstrated, is tied to an unusually small Adam ε. It should not be expected with default optimizer settings.</li>
+</ul>
+
+<h2 id="c3">C3: ⊥Grad (Fig. 1, 6)</h2>
+<figure><img src="fig/c3_orthograd.png" alt="Test accuracy versus epoch for perp-Grad and baselines on the MLP and transformer"><figcaption>Authors’ code, three seeds; line style shows the seed. There is no weight decay unless stated.</figcaption></figure>
+<p>Cells give end-of-run test accuracy, with the first logged epoch above 0.9 in brackets.</p>
+<div class="tw"><table>
+<thead><tr><th>command</th><th>seed 42</th><th>seed 1</th><th>seed 2</th></tr></thead>
+<tbody>
+<tr><td>Fig. 1 MLP ⊥Grad + AdamW, lr 0.01, 300 epochs</td><td>1.000 (110)</td><td>1.000 (120)</td><td>1.000 (110)</td></tr>
+<tr><td>Fig. 6 MLP ⊥Grad + AdamW, lr 0.005, 500 epochs</td><td><strong>0.820 (never; train 0.87)</strong></td><td>0.999 (180)</td><td>0.988 (140)</td></tr>
+<tr><td>Fig. 6 MLP ⊥Grad + SGD + StableMax, lr 10</td><td>1.000 (360)</td><td>0.994 (400)</td><td>0.980 (420)</td></tr>
+<tr><td>Fig. 6 MLP AdamW baseline</td><td>0.000</td><td>0.001</td><td>0.000</td></tr>
+<tr><td>Fig. 6 transformer ⊥Grad + AdamW, 5000 epochs</td><td>1.000 (600)</td><td>1.000 (600)</td><td>1.000 (800)</td></tr>
+<tr><td>Fig. 6 transformer AdamW, weight decay 1.5</td><td>1.000 (1200)</td><td>1.000 (1200)</td><td>1.000 (1400)</td></tr>
+<tr><td>Fig. 6 transformer AdamW, no regularization</td><td>0.042 (SC 0.86)</td><td>0.021</td><td>0.043</td></tr>
+</tbody></table></div>
+<ul>
+<li>C3 is reproduced. ⊥Grad groks quickly without weight decay, and on the transformer it is faster than weight decay 1.5.</li>
+<li>The one run that does not grok is the Fig. 6 MLP ⊥AdamW at the authors’ seed 42. The authors’ own plotted output for that configuration (below) shows the same, about 80% test and 85% train at epoch 500. 500 epochs at lr 0.005 is borderline for that seed.</li>
+<li><strong>NumPy track</strong> (lr 0.01, 300 epochs):
+<ul>
+<li>⊥Grad reaches 1.00 in 3/3 seeds and first passes 0.9 at epochs 110, 140 and 110.</li>
+<li>Plain Adam memorizes by epoch 50 and stays at chance.</li>
+<li>‖θ‖ is 53–55 with ⊥Grad and 110–111 with plain Adam.</li>
+</ul></li>
+</ul>
+<div class="thumbs">
+<figure><img src="fig/upstream/authors_fig6_mlp.png" alt="Authors' plotted output, Fig. 6 MLP"><figcaption>Authors’ notebook output, Fig. 6 MLP. ⊥AdamW (green) ends at about 80% test.</figcaption></figure>
+</div>
+
+<h2 id="c4">C4: alignment with the NLM direction</h2>
+<figure><img src="fig/c4_nlm_cosine.png" alt="Cosine of update and of negative gradient with the output-layer weights over training"><figcaption>NumPy track. The cosine is taken with the output-layer weights W<sub>out</sub>; line style shows the seed.</figcaption></figure>
+<p>The paper defines the NLM direction as θ ↦ αθ. For a bias-free ReLU MLP, that scales the logits.</p>
+<div class="tw"><table>
+<thead><tr><th>condition (NumPy)</th><th>cos(update, W<sub>out</sub>), late</th><th>cos(−grad, W<sub>out</sub>), late</th></tr></thead>
+<tbody>
+<tr><td>plain Adam, lr 0.01, frac 0.4, epoch ≈ 290 (3 seeds)</td><td>0.914 / 0.914 / 0.916</td><td>0.88 / 0.87 / 0.88</td></tr>
+<tr><td>Adam, lr 5e-4, float64 loss, frac 0.7 (2 seeds)</td><td>0.79 / 0.78</td><td>0.86 / 0.86</td></tr>
+<tr><td>StableMax, lr 0.01, epoch ≈ 25k</td><td>0.964 (all weights 0.936)</td><td>0.92</td></tr>
+<tr><td>⊥Grad + Adam, lr 0.01, epoch ≈ 290 (3 seeds)</td><td>0.025 / 0.028 / 0.034</td><td>0.97 / 0.99 / 0.96</td></tr>
+</tbody></table></div>
+<ul>
+<li>After memorization, the raw gradient points mostly along the weights in every condition. ⊥Grad removes that component from the applied update. This is the paper’s mechanism.</li>
+<li>With a float32 loss, the alignment collapses at SC onset, to about 0.15.</li>
+<li>The authors’ code logs no such cosine, so C4 was not checked on it or on the transformer.</li>
+<li>Indirect evidence from the authors’ code: without weight decay or ⊥Grad, ‖θ‖ keeps growing after 100% train accuracy. For softmax float64 it goes from 13.5 to 294 over 80k epochs. Under ⊥Grad the MLP stays at about 53.</li>
+</ul>
+
+<h2 id="overlay">Independent implementation vs. authors’ code</h2>
+<figure><img src="fig/numpy_vs_authors.png" alt="Overlay of NumPy and authors' code test accuracy for C3, C1 at 0.7, and C2"><figcaption>Both implementations use the same hyperparameters but different data splits and initializations.</figcaption></figure>
+<ul>
+<li><strong>C3.</strong> The ⊥Grad curves of the two implementations overlap.</li>
+<li><strong>C1 at 0.7.</strong> NumPy float32 plateaus a little lower (0.56–0.61 vs 0.60–0.69). NumPy float64 rises somewhat more slowly than the authors’ code, but shows the same gap above float32.</li>
+<li><strong>C2.</strong> The NumPy StableMax run lies within the spread of the authors’ seeds at 25k epochs.</li>
+</ul>
+
+<h2 id="dev">Deviations from the paper’s protocol</h2>
+<ol>
+<li><strong>Hardware.</strong> We ran on CPU with torch 2.15.0+cpu and 1 thread, instead of CUDA. Seed-42 runs are therefore not bitwise reproductions of the paper’s runs.</li>
+<li><strong>Seeds.</strong> The paper’s figures are single runs at seed 42. We added seeds 1 and 2.</li>
+<li><strong>Not run.</strong> Fig. 9 (SGD) and the Fig. 4 add-mod 100k run. The latter is the Fig. 1 80k command with more epochs.</li>
+<li><strong>Checkpoint shards.</strong> The Fig. 2 runs at 0.6 and 0.7 were split into checkpoint/resume shards to fit a 30-minute CI job limit. RNG state is carried over between shards.</li>
+<li><strong>NumPy budgets.</strong>
+<ul>
+<li>C1: 2 seeds for 3.5k–5k epochs; the paper uses 20k.</li>
+<li>C2: 1 seed for 25k epochs; the paper uses 80k.</li>
+<li>ε check: 1 seed for 4k epochs.</li>
+<li>No float16 runs.</li>
+<li>The train-fraction-0.4 C1 runs were stopped at 2250–2500 epochs, so their CSVs are partial.</li>
+</ul></li>
+<li><strong>Metric caveats.</strong> Threshold epochs are only resolved to the logging grid. For StableMax runs, the SC metric is softmax-based.</li>
+</ol>
+
+<h2 id="lim">Limitations</h2>
+<ul>
+<li>At most 3 seeds per configuration. The slower phenomena vary a lot between seeds.</li>
+<li>The NumPy track covers only the MLP and stops short of the paper’s epoch budgets for C1 and C2. It does not independently test StableMax grokking.</li>
+<li>C4 was measured only in the NumPy track and only on the MLP.</li>
+<li>The float16 discrepancy has an untested explanation. We had no GPU to check it.</li>
+<li>No hyperparameter search. In particular, we did not test StableMax with ε = 1e-8 beyond 80k epochs or at other learning rates.</li>
+<li>Values attributed to the authors’ plots are read by eye from the PNG outputs embedded in <code>paper_plots.ipynb</code>, to within about ±2–3 points.</li>
+</ul>
+
+<h2 id="rerun">How to rerun</h2>
+<p><strong>Figures and numbers</strong> from the committed CSVs. This regenerates <code>docs/fig/</code> and <code>analysis/key_numbers.json</code>.</p>
+<pre><code>pip install numpy matplotlib
+python analysis/make_figures.py</code></pre>
+<p><strong>NumPy track:</strong></p>
+<pre><code>pip install numpy pytest
+python -m pytest indep/tests
+cd indep
+python grok_np.py --out results/c3_orthograd/seed0.csv --seed 0 --epochs 300 --log-every 10 \
+  --lr 0.01 --beta2 0.99 --eps 1e-25 --orthograd
+python grok_np.py --out results/c1_tf07_f64/seed0.csv --seed 0 --train-frac 0.7 --epochs 5000 \
+  --log-every 100 --lr 5e-4 --eps 1e-25 --ce-dtype float64</code></pre>
+<p><strong>Authors’ code.</strong> Fork the repository and run the <code>reproduce</code> workflow with plan <code>campaign</code> or <code>fig2extra</code>. To run locally instead:</p>
+<pre><code>git clone https://github.com/LucasPrietoAl/grokking-at-the-edge-of-numerical-stability upstream
+git -C upstream checkout 720d2444df12b851d6cb417ab08cf125c822b2ae
+GROK_THREADS=1 python scripts/launch.py upstream --lr 0.01 --num_epochs 80000 --log_frequency 5000 \
+  --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999 \
+  --device cpu --seed 42        # add --adam_epsilon 1e-8 for the robustness variant</code></pre>
+<p>Raw data: <code>results/repro/&lt;config&gt;/&lt;seed&gt;/</code> holds metrics, arguments, the command and the end-of-run eval, and <a href="https://github.com/Frostbyrne/grokking-stability-replication/blob/main/results/repro/SUMMARY.md">SUMMARY.md</a> has the 69-row table. <code>indep/results/</code> holds the NumPy runs, with every command in <code>progress.log</code>.</p>
+
+<h2>Credit and licence</h2>
+<p>The method, experiments and original code are by Lucas Prieto, Melih Barsbey, Pedro A. M. Mediano and Tolga Birdal. Their code is MIT-licensed (© Lucas Prieto). This repository references it by pinned commit and does not vendor it. The images in <code>fig/upstream/</code> are the authors’ notebook outputs, reproduced unchanged under that licence for comparison. Everything else is MIT-licensed. If you use this replication, please also cite the original paper.</p>
+</main>
+</body>
+</html>

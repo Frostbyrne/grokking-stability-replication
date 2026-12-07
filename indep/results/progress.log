@@ -1,0 +1,20 @@
+23:56:48 done rc=0 --out results/c3_adam/seed0.csv --seed 0 --epochs 300 --log-every 10 --lr 0.01 --beta2 0.99 --eps 1e-25
+23:56:48 done rc=0 --out results/c3_orthograd/seed0.csv --seed 0 --epochs 300 --log-every 10 --lr 0.01 --beta2 0.99 --eps 1e-25 --orthograd
+23:58:28 done rc=0 --out results/c3_adam/seed1.csv --seed 1 --epochs 300 --log-every 10 --lr 0.01 --beta2 0.99 --eps 1e-25
+23:58:29 done rc=0 --out results/c3_orthograd/seed1.csv --seed 1 --epochs 300 --log-every 10 --lr 0.01 --beta2 0.99 --eps 1e-25 --orthograd
+00:00:08 done rc=0 --out results/c3_adam/seed2.csv --seed 2 --epochs 300 --log-every 10 --lr 0.01 --beta2 0.99 --eps 1e-25
+00:00:08 done rc=0 --out results/c3_orthograd/seed2.csv --seed 2 --epochs 300 --log-every 10 --lr 0.01 --beta2 0.99 --eps 1e-25 --orthograd
+--- relaunch 00:00:19 with run_plan2.sh (first launch killed after C3) ---
+--- clean relaunch 00:00:44 of run_plan2.sh (previous duplicate processes killed; c1 seed0 files overwritten) ---
+00:12:53 done rc=143 --out results/c1_f64/seed0.csv --seed 0 --epochs 7000 --log-every 50 --lr 5e-4 --eps 1e-30 --ce-dtype float64
+00:12:53 done rc=143 --out results/c1_f32/seed0.csv --seed 0 --epochs 7000 --log-every 50 --lr 5e-4 --eps 1e-30 --ce-dtype float32
+--- 00:13:13 plan2 killed (c1 tf0.4 seed0 runs stopped at epoch 2500 / 2250); launching run_plan3.sh ---
+--- 00:18:07 worker B of plan3 killed (its running python kept); launching run_plan3b.sh ---
+01:12:31 c1_tf07_f32 seed0 (pid 946174) finished
+01:41:55 done rc=0 --out results/c1_tf07_f64/seed0.csv --seed 0 --train-frac 0.7 --epochs 5000 --log-every 100 --lr 5e-4 --eps 1e-25 --ce-dtype float64
+01:56:36 done rc=0 --out results/c1_tf07_f32/seed1.csv --seed 1 --train-frac 0.7 --epochs 3500 --log-every 100 --lr 5e-4 --eps 1e-25 --ce-dtype float32
+02:00:32 done rc=0 --out results/c2_stablemax/seed0.csv --seed 0 --epochs 25000 --log-every 250 --lr 0.01 --beta2 0.999 --eps 1e-25 --loss stablemax --ce-dtype float64 --stop-test-acc 0.99 --stop-patience 1000
+02:11:45 done rc=0 --out results/c1_tf07_f64/seed1.csv --seed 1 --train-frac 0.7 --epochs 3500 --log-every 100 --lr 5e-4 --eps 1e-25 --ce-dtype float64
+02:11:45 ALL DONE (plan3b)
+02:17:06 done rc=0 --out results/c1_tf07_f32_eps1e-8/seed0.csv --seed 0 --train-frac 0.7 --epochs 4000 --log-every 100 --lr 5e-4 --eps 1e-8 --ce-dtype float32
+02:17:06 ALL DONE (plan3)

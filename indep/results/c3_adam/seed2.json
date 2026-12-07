@@ -1,0 +1,19 @@
+{
+ "out": "results/c3_adam/seed2.csv",
+ "seed": 2,
+ "op": "add_mod",
+ "train_frac": 0.4,
+ "epochs": 300,
+ "log_every": 10,
+ "lr": 0.01,
+ "beta2": 0.99,
+ "eps": 1e-25,
+ "weight_decay": 0.0,
+ "loss": "softmax",
+ "ce_dtype": "float32",
+ "orthograd": false,
+ "stop_test_acc": null,
+ "stop_patience": 1000,
+ "n_train": 5107,
+ "n_test": 7662
+}

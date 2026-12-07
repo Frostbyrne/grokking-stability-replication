@@ -1,0 +1,19 @@
+{
+ "out": "results/c2_stablemax/seed0.csv",
+ "seed": 0,
+ "op": "add_mod",
+ "train_frac": 0.4,
+ "epochs": 25000,
+ "log_every": 250,
+ "lr": 0.01,
+ "beta2": 0.999,
+ "eps": 1e-25,
+ "weight_decay": 0.0,
+ "loss": "stablemax",
+ "ce_dtype": "float64",
+ "orthograd": false,
+ "stop_test_acc": 0.99,
+ "stop_patience": 1000,
+ "n_train": 5107,
+ "n_test": 7662
+}
