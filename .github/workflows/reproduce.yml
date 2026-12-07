@@ -42,7 +42,7 @@ jobs:
   run:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 345
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -67,6 +67,7 @@ jobs:
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$UPSTREAM_SHA"
       - name: Run group
+        timeout-minutes: 325
         env:
           PLAN: ${{ inputs.plan }}
           JOB: ${{ matrix.job }}

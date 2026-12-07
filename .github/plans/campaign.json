@@ -1,0 +1,291 @@
+{
+ "parallel": 4,
+ "threads": 1,
+ "jobs": [
+  {
+   "id": "g1",
+   "est_makespan_s": 7200,
+   "runs": [
+    {
+     "config": "fig6_tf_none",
+     "seed": 2,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer"
+    },
+    {
+     "config": "fig4_parity_stablemax_ce64",
+     "seed": 42,
+     "args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.5 --loss_function stablemax --cross_entropy_dtype float64 --dataset sparse_parity --num_noise_features 40 --num_parity_features 3 --num_samples 2000 --adam_epsilon 1e-18 --beta2 0.999"
+    },
+    {
+     "config": "fig4_parity_stablemax_ce64",
+     "seed": 1,
+     "args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.5 --loss_function stablemax --cross_entropy_dtype float64 --dataset sparse_parity --num_noise_features 40 --num_parity_features 3 --num_samples 2000 --adam_epsilon 1e-18 --beta2 0.999"
+    },
+    {
+     "config": "fig4_parity_stablemax_ce64",
+     "seed": 2,
+     "args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.5 --loss_function stablemax --cross_entropy_dtype float64 --dataset sparse_parity --num_noise_features 40 --num_parity_features 3 --num_samples 2000 --adam_epsilon 1e-18 --beta2 0.999"
+    },
+    {
+     "config": "fig2_tf0.4_ce16",
+     "seed": 42,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float16 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce16",
+     "seed": 1,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float16 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce16",
+     "seed": 2,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float16 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce32",
+     "seed": 42,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float32 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce32",
+     "seed": 1,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float32 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce32",
+     "seed": 2,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float32 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce64",
+     "seed": 42,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce64",
+     "seed": 1,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "fig2_tf0.4_ce64",
+     "seed": 2,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-30"
+    },
+    {
+     "config": "robust_fig2_tf0.4_ce32_eps1e-8",
+     "seed": 42,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float32 --adam_epsilon 1e-8"
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "est_makespan_s": 8000,
+   "runs": [
+    {
+     "config": "fig4_product_stablemax_ce64",
+     "seed": 42,
+     "args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --binary_operation product_mod --beta2 0.999"
+    },
+    {
+     "config": "fig4_product_stablemax_ce64",
+     "seed": 1,
+     "args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --binary_operation product_mod --beta2 0.999"
+    },
+    {
+     "config": "fig4_product_stablemax_ce64",
+     "seed": 2,
+     "args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --binary_operation product_mod --beta2 0.999"
+    },
+    {
+     "config": "fig1_stablemax_ce64",
+     "seed": 42,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999"
+    },
+    {
+     "config": "robust_fig2_tf0.4_ce32_eps1e-8",
+     "seed": 1,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float32 --adam_epsilon 1e-8"
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "est_makespan_s": 8000,
+   "runs": [
+    {
+     "config": "fig1_stablemax_ce64",
+     "seed": 1,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999"
+    },
+    {
+     "config": "fig1_stablemax_ce64",
+     "seed": 2,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999"
+    },
+    {
+     "config": "fig1_softmax_ce64",
+     "seed": 42,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --cross_entropy_dtype float64"
+    },
+    {
+     "config": "fig1_softmax_ce64",
+     "seed": 1,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --cross_entropy_dtype float64"
+    },
+    {
+     "config": "robust_fig2_tf0.4_ce32_eps1e-8",
+     "seed": 2,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float32 --adam_epsilon 1e-8"
+    },
+    {
+     "config": "robust_fig2_tf0.4_ce64_eps1e-8",
+     "seed": 42,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-8"
+    },
+    {
+     "config": "robust_fig2_tf0.4_ce64_eps1e-8",
+     "seed": 1,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-8"
+    },
+    {
+     "config": "robust_fig2_tf0.4_ce64_eps1e-8",
+     "seed": 2,
+     "args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-8"
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "est_makespan_s": 6544,
+   "runs": [
+    {
+     "config": "fig1_softmax_ce64",
+     "seed": 2,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --cross_entropy_dtype float64"
+    },
+    {
+     "config": "robust_fig1_stablemax_ce64_eps1e-8",
+     "seed": 42,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999 --adam_epsilon 1e-8"
+    },
+    {
+     "config": "robust_fig1_stablemax_ce64_eps1e-8",
+     "seed": 1,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999 --adam_epsilon 1e-8"
+    },
+    {
+     "config": "robust_fig1_stablemax_ce64_eps1e-8",
+     "seed": 2,
+     "args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999 --adam_epsilon 1e-8"
+    },
+    {
+     "config": "fig6_mlp_orthograd_sgd_stablemax",
+     "seed": 42,
+     "args": "--lr 10 --num_epochs 500 --log_frequency 20 --train_fraction 0.4 --orthogonal_gradients --optimizer SGD --train_dtype float64 --loss_function stablemax --cross_entropy_dtype float64"
+    },
+    {
+     "config": "fig6_mlp_orthograd_sgd_stablemax",
+     "seed": 1,
+     "args": "--lr 10 --num_epochs 500 --log_frequency 20 --train_fraction 0.4 --orthogonal_gradients --optimizer SGD --train_dtype float64 --loss_function stablemax --cross_entropy_dtype float64"
+    },
+    {
+     "config": "fig6_mlp_orthograd_sgd_stablemax",
+     "seed": 2,
+     "args": "--lr 10 --num_epochs 500 --log_frequency 20 --train_fraction 0.4 --orthogonal_gradients --optimizer SGD --train_dtype float64 --loss_function stablemax --cross_entropy_dtype float64"
+    },
+    {
+     "config": "fig6_mlp_baseline",
+     "seed": 42,
+     "args": "--lr 0.005 --num_epochs 500 --log_frequency 20 --train_fraction 0.4"
+    },
+    {
+     "config": "fig6_mlp_baseline",
+     "seed": 1,
+     "args": "--lr 0.005 --num_epochs 500 --log_frequency 20 --train_fraction 0.4"
+    },
+    {
+     "config": "fig6_mlp_baseline",
+     "seed": 2,
+     "args": "--lr 0.005 --num_epochs 500 --log_frequency 20 --train_fraction 0.4"
+    },
+    {
+     "config": "fig6_mlp_orthograd",
+     "seed": 42,
+     "args": "--lr 0.005 --num_epochs 500 --log_frequency 20 --train_fraction 0.4 --orthogonal_gradients"
+    },
+    {
+     "config": "fig6_mlp_orthograd",
+     "seed": 1,
+     "args": "--lr 0.005 --num_epochs 500 --log_frequency 20 --train_fraction 0.4 --orthogonal_gradients"
+    },
+    {
+     "config": "fig6_mlp_orthograd",
+     "seed": 2,
+     "args": "--lr 0.005 --num_epochs 500 --log_frequency 20 --train_fraction 0.4 --orthogonal_gradients"
+    },
+    {
+     "config": "fig1_orthograd",
+     "seed": 42,
+     "args": "--lr 0.01 --num_epochs 300 --log_frequency 10 --train_fraction 0.4 --beta2 0.99 --orthogonal_gradients"
+    },
+    {
+     "config": "fig1_orthograd",
+     "seed": 1,
+     "args": "--lr 0.01 --num_epochs 300 --log_frequency 10 --train_fraction 0.4 --beta2 0.99 --orthogonal_gradients"
+    },
+    {
+     "config": "fig1_orthograd",
+     "seed": 2,
+     "args": "--lr 0.01 --num_epochs 300 --log_frequency 10 --train_fraction 0.4 --beta2 0.99 --orthogonal_gradients"
+    }
+   ]
+  },
+  {
+   "id": "g5",
+   "est_makespan_s": 10000,
+   "runs": [
+    {
+     "config": "fig6_tf_orthograd",
+     "seed": 42,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer --orthogonal_gradients"
+    },
+    {
+     "config": "fig6_tf_orthograd",
+     "seed": 1,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer --orthogonal_gradients"
+    },
+    {
+     "config": "fig6_tf_orthograd",
+     "seed": 2,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer --orthogonal_gradients"
+    },
+    {
+     "config": "fig6_tf_wd1.5",
+     "seed": 42,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer --weight_decay 1.5"
+    },
+    {
+     "config": "fig6_tf_wd1.5",
+     "seed": 1,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer --weight_decay 1.5"
+    },
+    {
+     "config": "fig6_tf_wd1.5",
+     "seed": 2,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer --weight_decay 1.5"
+    },
+    {
+     "config": "fig6_tf_none",
+     "seed": 42,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer"
+    },
+    {
+     "config": "fig6_tf_none",
+     "seed": 1,
+     "args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer"
+    }
+   ]
+  }
+ ]
+}
