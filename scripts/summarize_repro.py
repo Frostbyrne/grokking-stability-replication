@@ -11,7 +11,7 @@ for cfg in sorted(os.listdir(root)):
         info = json.load(open(os.path.join(sd, "runinfo.json"))) if os.path.exists(os.path.join(sd, "runinfo.json")) else {}
         mpath = os.path.join(sd, "metrics.csv")
         if not os.path.exists(mpath):
-            rows.append((cfg, seed, "MISSING", "", "", "", "", "", "", info.get("runtime_s", ""))); continue
+            rows.append((cfg, seed, "MISSING", "", "", "", "", "", "", "", info.get("runtime_s", ""))); continue
         a = json.load(open(os.path.join(sd, "args.json")))
         lf = a["log_frequency"]
         m = {}
@@ -21,14 +21,16 @@ for cfg in sorted(os.listdir(root)):
         tr, te = m[("accuracy", "train")], m[("accuracy", "test")]
         sc = m.get(("softmax_collapse", "train"), [])
         first90 = next((e for e, v in te if v > 0.9), None)
+        sc_on = next((e for e, v in sc if v > 0.01), None)
         rows.append((cfg, seed, f"{tr[-1][1]:.3f}", f"{te[-1][1]:.3f}",
                      f"{info['final_eval_test_acc_pct']/100:.3f}" if info.get("final_eval_test_acc_pct") is not None else "n/a",
                      f"{max(v for _, v in te):.3f}",
                      str(first90) if first90 is not None else "never",
                      f"{sc[-1][1]:.3f}" if sc else "n/a",
+                     str(sc_on) if sc_on is not None else "never",
                      f"{tr[-1][0]}/{a['num_epochs']}", f"{info.get('runtime_s', float('nan'))/60:.1f}" if info else "?"))
 hdr = ("config", "seed", "train acc (last log)", "test acc (last log)", "test acc (end eval)", "max test acc (logged)",
-       "first logged epoch test>0.9", "SC frac (last log)", "last logged epoch / total", "runtime min")
+       "first logged epoch test>0.9", "SC frac (last log)", "first logged epoch SC>1%", "last logged epoch / total", "runtime min")
 print("| " + " | ".join(hdr) + " |")
 print("|" + "---|" * len(hdr))
 for r in rows:
