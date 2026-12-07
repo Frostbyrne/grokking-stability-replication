@@ -3,11 +3,11 @@ message: "If you use this replication, please cite it and the original paper."
 title: "Replication of 'Grokking at the Edge of Numerical Stability'"
 type: software
 authors:
-  - alias: Frostbyrne
+  - name: Frostbyrne
 repository-code: "https://github.com/Frostbyrne/grokking-stability-replication"
 url: "https://frostbyrne.github.io/grokking-stability-replication/"
 license: MIT
-version: 1.0.0
+version: 1.0.2
 date-released: 2026-12-07
 keywords:
   - grokking
