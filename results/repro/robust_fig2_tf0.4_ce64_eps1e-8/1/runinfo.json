@@ -1,0 +1,14 @@
+{
+  "config": "robust_fig2_tf0.4_ce64_eps1e-8",
+  "seed": 1,
+  "cmd_args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-8 --device cpu --seed 1",
+  "returncode": 0,
+  "runtime_s": 997.5,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 43.0514,
+  "final_eval_test_acc_pct": 0.07,
+  "job": "g3",
+  "github_run_id": "47759568041"
+}

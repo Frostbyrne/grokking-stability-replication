@@ -1,0 +1,14 @@
+{
+  "config": "fig4_product_stablemax_ce64",
+  "seed": 2,
+  "cmd_args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --binary_operation product_mod --beta2 0.999 --device cpu --seed 2",
+  "returncode": 0,
+  "runtime_s": 8785.7,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 2499987.1952,
+  "final_eval_test_acc_pct": 97.77,
+  "job": "g2",
+  "github_run_id": "47759568041"
+}

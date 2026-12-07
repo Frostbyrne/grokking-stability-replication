@@ -1,0 +1,14 @@
+{
+  "config": "fig4_parity_stablemax_ce64",
+  "seed": 42,
+  "cmd_args": "--lr 0.01 --num_epochs 100000 --log_frequency 5000 --train_fraction 0.5 --loss_function stablemax --cross_entropy_dtype float64 --dataset sparse_parity --num_noise_features 40 --num_parity_features 3 --num_samples 2000 --adam_epsilon 1e-18 --beta2 0.999 --device cpu --seed 42",
+  "returncode": 0,
+  "runtime_s": 609.5,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 30690.7818,
+  "final_eval_test_acc_pct": 99.6,
+  "job": "g1",
+  "github_run_id": "47759568041"
+}

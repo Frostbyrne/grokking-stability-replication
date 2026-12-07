@@ -1,0 +1,14 @@
+{
+  "config": "fig6_tf_wd1.5",
+  "seed": 42,
+  "cmd_args": "--lr 0.001 --num_epochs 5000 --log_frequency 200 --train_fraction 0.4 --use_transformer --weight_decay 1.5 --device cpu --seed 42",
+  "returncode": 0,
+  "runtime_s": 5183.6,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 0.0003,
+  "final_eval_test_acc_pct": 100.0,
+  "job": "g5",
+  "github_run_id": "47759568041"
+}

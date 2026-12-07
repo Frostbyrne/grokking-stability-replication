@@ -1,0 +1,14 @@
+{
+  "config": "fig6_mlp_baseline",
+  "seed": 42,
+  "cmd_args": "--lr 0.005 --num_epochs 500 --log_frequency 20 --train_fraction 0.4 --device cpu --seed 42",
+  "returncode": 0,
+  "runtime_s": 41.7,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 25.52,
+  "final_eval_test_acc_pct": 0.04,
+  "job": "g4",
+  "github_run_id": "47759568041"
+}

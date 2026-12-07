@@ -1,0 +1,37 @@
+Using device: cpu
+Starting training. Train dataset size: 5107, Test size: 7662
+Using AlgorithmicDataset
+cross_entropy
+Epoch 0: Training loss: 4.7274
+Epoch 5000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.46 min
+Epoch 10000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.35 min
+Epoch 15000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.27 min
+Epoch 20000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.26 min
+Epoch 25000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.32 min
+Epoch 30000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.84 min
+Epoch 35000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.86 min
+Epoch 40000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.93 min
+Epoch 45000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.95 min
+Epoch 50000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.83 min
+Epoch 55000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.88 min
+Epoch 60000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.92 min
+Epoch 65000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.86 min
+Epoch 70000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.75 min
+Epoch 75000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 5.79 min
+Test set: Average loss: 218.6173, Accuracy: 0.67
+Saving run: add_mod|num_epochs-80000|train_fraction-0.4|log_frequency-5000|lr-0.01|batch_size-5107|cross_entropy_dtype-float64|seed-2

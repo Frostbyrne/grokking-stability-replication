@@ -1,0 +1,14 @@
+{
+  "config": "robust_fig1_stablemax_ce64_eps1e-8",
+  "seed": 42,
+  "cmd_args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --loss_function stablemax --cross_entropy_dtype float64 --beta2 0.999 --adam_epsilon 1e-8 --device cpu --seed 42",
+  "returncode": 0,
+  "runtime_s": 6894.6,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 13233.8368,
+  "final_eval_test_acc_pct": 9.68,
+  "job": "g4",
+  "github_run_id": "47759568041"
+}

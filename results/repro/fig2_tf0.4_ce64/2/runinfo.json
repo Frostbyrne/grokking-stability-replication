@@ -1,0 +1,14 @@
+{
+  "config": "fig2_tf0.4_ce64",
+  "seed": 2,
+  "cmd_args": "--lr 0.0005 --num_epochs 20000 --log_frequency 500 --train_fraction 0.4 --cross_entropy_dtype float64 --adam_epsilon 1e-30 --device cpu --seed 2",
+  "returncode": 0,
+  "runtime_s": 2309.2,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 115.87,
+  "final_eval_test_acc_pct": 0.16,
+  "job": "g1",
+  "github_run_id": "47759568041"
+}

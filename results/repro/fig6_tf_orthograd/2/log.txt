@@ -1,0 +1,55 @@
+Using device: cpu
+Starting training. Train dataset size: 5107, Test size: 7662
+Using AlgorithmicDataset
+cross_entropy
+Epoch 0: Training loss: 4.8976
+Epoch 200: Training loss: 1.6484
+Time taken for the last 200 epochs: 3.46 min
+Epoch 400: Training loss: 0.5220
+Time taken for the last 200 epochs: 3.46 min
+Epoch 600: Training loss: 0.2393
+Time taken for the last 200 epochs: 3.52 min
+Epoch 800: Training loss: 0.1159
+Time taken for the last 200 epochs: 3.51 min
+Epoch 1000: Training loss: 0.0704
+Time taken for the last 200 epochs: 3.52 min
+Epoch 1200: Training loss: 0.0459
+Time taken for the last 200 epochs: 3.56 min
+Epoch 1400: Training loss: 0.0274
+Time taken for the last 200 epochs: 3.50 min
+Epoch 1600: Training loss: 0.0175
+Time taken for the last 200 epochs: 3.47 min
+Epoch 1800: Training loss: 0.0169
+Time taken for the last 200 epochs: 3.51 min
+Epoch 2000: Training loss: 0.0104
+Time taken for the last 200 epochs: 3.51 min
+Epoch 2200: Training loss: 0.0089
+Time taken for the last 200 epochs: 3.53 min
+Epoch 2400: Training loss: 0.0074
+Time taken for the last 200 epochs: 3.48 min
+Epoch 2600: Training loss: 0.0060
+Time taken for the last 200 epochs: 3.45 min
+Epoch 2800: Training loss: 0.0069
+Time taken for the last 200 epochs: 3.38 min
+Epoch 3000: Training loss: 0.0060
+Time taken for the last 200 epochs: 3.43 min
+Epoch 3200: Training loss: 0.0059
+Time taken for the last 200 epochs: 3.45 min
+Epoch 3400: Training loss: 0.0045
+Time taken for the last 200 epochs: 3.51 min
+Epoch 3600: Training loss: 0.0035
+Time taken for the last 200 epochs: 3.56 min
+Epoch 3800: Training loss: 0.0037
+Time taken for the last 200 epochs: 3.51 min
+Epoch 4000: Training loss: 0.0057
+Time taken for the last 200 epochs: 3.46 min
+Epoch 4200: Training loss: 0.0031
+Time taken for the last 200 epochs: 3.41 min
+Epoch 4400: Training loss: 0.0028
+Time taken for the last 200 epochs: 3.47 min
+Epoch 4600: Training loss: 0.0044
+Time taken for the last 200 epochs: 3.60 min
+Epoch 4800: Training loss: 0.0023
+Time taken for the last 200 epochs: 3.56 min
+Test set: Average loss: 0.0003, Accuracy: 100.00
+Saving run: add_mod|num_epochs-5000|train_fraction-0.4|log_frequency-200|lr-0.001|batch_size-5107|orthogonal_gradients-True|use_transformer-True|seed-2

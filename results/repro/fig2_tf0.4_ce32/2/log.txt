@@ -1,0 +1,85 @@
+Using device: cpu
+Starting training. Train dataset size: 5107, Test size: 7662
+Using AlgorithmicDataset
+cross_entropy
+Epoch 0: Training loss: 4.7274
+Epoch 500: Training loss: 0.2081
+Time taken for the last 500 epochs: 0.33 min
+Epoch 1000: Training loss: 0.0035
+Time taken for the last 500 epochs: 0.35 min
+Epoch 1500: Training loss: 0.0002
+Time taken for the last 500 epochs: 0.34 min
+Epoch 2000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.31 min
+Epoch 2500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.32 min
+Epoch 3000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.34 min
+Epoch 3500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.53 min
+Epoch 4000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.89 min
+Epoch 4500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.95 min
+Epoch 5000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.91 min
+Epoch 5500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.92 min
+Epoch 6000: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.92 min
+Epoch 6500: Training loss: 0.0000
+Time taken for the last 500 epochs: 0.99 min
+Epoch 7000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.01 min
+Epoch 7500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.01 min
+Epoch 8000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.00 min
+Epoch 8500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.02 min
+Epoch 9000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.02 min
+Epoch 9500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.02 min
+Epoch 10000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.03 min
+Epoch 10500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.03 min
+Epoch 11000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.08 min
+Epoch 11500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.05 min
+Epoch 12000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.05 min
+Epoch 12500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.04 min
+Epoch 13000: Training loss: 0.9183
+Time taken for the last 500 epochs: 1.03 min
+Epoch 13500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.05 min
+Epoch 14000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.06 min
+Epoch 14500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.05 min
+Epoch 15000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.10 min
+Epoch 15500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.08 min
+Epoch 16000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.10 min
+Epoch 16500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.13 min
+Epoch 17000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.12 min
+Epoch 17500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.11 min
+Epoch 18000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.11 min
+Epoch 18500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.15 min
+Epoch 19000: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.16 min
+Epoch 19500: Training loss: 0.0000
+Time taken for the last 500 epochs: 1.12 min
+Test set: Average loss: 75.2179, Accuracy: 0.08
+Saving run: add_mod|num_epochs-20000|train_fraction-0.4|log_frequency-500|lr-0.0005|batch_size-5107|adam_epsilon-1e-30|seed-2

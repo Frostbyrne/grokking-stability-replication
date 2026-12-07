@@ -1,0 +1,65 @@
+Using device: cpu
+Starting training. Train dataset size: 5107, Test size: 7662
+Using AlgorithmicDataset
+cross_entropy
+Epoch 0: Training loss: 4.7274
+Epoch 10: Training loss: 4.5201
+Time taken for the last 10 epochs: 0.01 min
+Epoch 20: Training loss: 4.1688
+Time taken for the last 10 epochs: 0.01 min
+Epoch 30: Training loss: 3.8757
+Time taken for the last 10 epochs: 0.01 min
+Epoch 40: Training loss: 3.6441
+Time taken for the last 10 epochs: 0.01 min
+Epoch 50: Training loss: 3.4674
+Time taken for the last 10 epochs: 0.01 min
+Epoch 60: Training loss: 3.3224
+Time taken for the last 10 epochs: 0.01 min
+Epoch 70: Training loss: 3.1635
+Time taken for the last 10 epochs: 0.01 min
+Epoch 80: Training loss: 2.9312
+Time taken for the last 10 epochs: 0.01 min
+Epoch 90: Training loss: 2.4658
+Time taken for the last 10 epochs: 0.01 min
+Epoch 100: Training loss: 1.7918
+Time taken for the last 10 epochs: 0.01 min
+Epoch 110: Training loss: 1.1124
+Time taken for the last 10 epochs: 0.01 min
+Epoch 120: Training loss: 0.5903
+Time taken for the last 10 epochs: 0.01 min
+Epoch 130: Training loss: 0.3660
+Time taken for the last 10 epochs: 0.01 min
+Epoch 140: Training loss: 0.2682
+Time taken for the last 10 epochs: 0.01 min
+Epoch 150: Training loss: 0.2211
+Time taken for the last 10 epochs: 0.01 min
+Epoch 160: Training loss: 0.1951
+Time taken for the last 10 epochs: 0.01 min
+Epoch 170: Training loss: 0.1786
+Time taken for the last 10 epochs: 0.01 min
+Epoch 180: Training loss: 0.1666
+Time taken for the last 10 epochs: 0.01 min
+Epoch 190: Training loss: 0.1569
+Time taken for the last 10 epochs: 0.01 min
+Epoch 200: Training loss: 0.1487
+Time taken for the last 10 epochs: 0.01 min
+Epoch 210: Training loss: 0.1416
+Time taken for the last 10 epochs: 0.01 min
+Epoch 220: Training loss: 0.1350
+Time taken for the last 10 epochs: 0.01 min
+Epoch 230: Training loss: 0.1290
+Time taken for the last 10 epochs: 0.01 min
+Epoch 240: Training loss: 0.1233
+Time taken for the last 10 epochs: 0.01 min
+Epoch 250: Training loss: 0.1180
+Time taken for the last 10 epochs: 0.01 min
+Epoch 260: Training loss: 0.1131
+Time taken for the last 10 epochs: 0.01 min
+Epoch 270: Training loss: 0.1086
+Time taken for the last 10 epochs: 0.01 min
+Epoch 280: Training loss: 0.1046
+Time taken for the last 10 epochs: 0.01 min
+Epoch 290: Training loss: 0.1010
+Time taken for the last 10 epochs: 0.01 min
+Test set: Average loss: 0.1425, Accuracy: 100.00
+Saving run: add_mod|num_epochs-300|train_fraction-0.4|log_frequency-10|lr-0.01|batch_size-5107|orthogonal_gradients-True|seed-2

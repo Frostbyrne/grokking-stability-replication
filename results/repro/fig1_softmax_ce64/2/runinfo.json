@@ -1,0 +1,14 @@
+{
+  "config": "fig1_softmax_ce64",
+  "seed": 2,
+  "cmd_args": "--lr 0.01 --num_epochs 80000 --log_frequency 5000 --train_fraction 0.4 --cross_entropy_dtype float64 --device cpu --seed 2",
+  "returncode": 0,
+  "runtime_s": 5776.1,
+  "threads": 1,
+  "parallel": 4,
+  "torch": "2.15.0+cpu",
+  "final_eval_test_loss": 218.6173,
+  "final_eval_test_acc_pct": 0.67,
+  "job": "g4",
+  "github_run_id": "47759568041"
+}

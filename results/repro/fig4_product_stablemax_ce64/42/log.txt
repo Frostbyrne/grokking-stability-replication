@@ -1,0 +1,45 @@
+Using device: cpu
+Starting training. Train dataset size: 5107, Test size: 7662
+Using AlgorithmicDataset
+stablemax
+Epoch 0: Training loss: 4.7276
+Epoch 5000: Training loss: 0.0007
+Time taken for the last 5000 epochs: 7.67 min
+Epoch 10000: Training loss: 0.0001
+Time taken for the last 5000 epochs: 7.41 min
+Epoch 15000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.43 min
+Epoch 20000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.87 min
+Epoch 25000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.99 min
+Epoch 30000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.80 min
+Epoch 35000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.83 min
+Epoch 40000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.95 min
+Epoch 45000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.10 min
+Epoch 50000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.29 min
+Epoch 55000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.25 min
+Epoch 60000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.29 min
+Epoch 65000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.93 min
+Epoch 70000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.43 min
+Epoch 75000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.15 min
+Epoch 80000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 6.60 min
+Epoch 85000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.24 min
+Epoch 90000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.39 min
+Epoch 95000: Training loss: 0.0000
+Time taken for the last 5000 epochs: 7.20 min
+Test set: Average loss: 1385659.3077, Accuracy: 98.73
+Saving run: add_mod|num_epochs-100000|train_fraction-0.4|loss_function-stablemax|log_frequency-5000|binary_operation-product_mod|lr-0.01|batch_size-5107|cross_entropy_dtype-float64|beta2-0.999
